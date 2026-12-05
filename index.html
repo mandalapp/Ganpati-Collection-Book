@@ -302,7 +302,13 @@ async function viewAdmin(){
   <div class="card"><h3>Add units in bulk</h3><div class="row"><select id="ba">${S.areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
   <div class="row"><input id="bb" placeholder="Building no (optional)"><input id="bw" placeholder="Wing (optional)"></div>
   <div class="row"><input id="bf" placeholder="Floor (optional)"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bx" style="width:22px;min-height:22px;flex:0 0 22px">Floor from room no (101 = floor 1)</label></div>
-  <div class="row"><textarea id="bu" rows="4" placeholder="Room numbers, one per line or separated by commas. Ranges work: 101-110 or Room 1-20"></textarea></div><button onclick="bulk()">Add units</button></div>
+  <div class="row"><textarea id="bu" rows="4" placeholder="Room numbers, one per line or separated by commas. Ranges work: 101-110 or Room 1-20"></textarea></div><button onclick="bulk()">Add units</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+  <h3>Or add flats per floor</h3><small class="mut">Uses the area, building and wing selected above. Floor 1 with 4 flats gives 101, 102, 103, 104.</small>
+  <div class="row"><div><small class="mut">From floor</small><input id="pf1" type="number" inputmode="numeric" min="0" value="1"></div><div><small class="mut">To floor</small><input id="pf2" type="number" inputmode="numeric" min="0" placeholder="e.g. 10"></div></div>
+  <div class="row"><div><small class="mut">Flats per floor</small><input id="pfn" type="number" inputmode="numeric" min="1" placeholder="e.g. 4"></div><div><small class="mut">First flat no on each floor</small><input id="pfs" type="number" inputmode="numeric" min="0" value="1"></div></div>
+  <div id="pfp" class="mut"></div>
+  <button onclick="bulkFloors()">Add flats for all floors</button></div>
   ${(rv||[]).length?`<div class="card"><h3>Units added by collectors</h3>${rv.map(x=>`<div class="row"><span>${esc(one(x.areas)?.name)}: ${esc([x.building_no&&'Bldg '+x.building_no,x.wing&&'Wing '+x.wing,x.label].filter(Boolean).join(' · '))} ${esc(x.owner_name||'')}</span><button class="g f0" onclick="approve('${x.id}')">Approve</button></div>`).join('')}</div>`:''}`;
 }
 async function newUser(){
@@ -348,6 +354,22 @@ async function bulk(){
   const rows=out.map(label=>{const d=label.match(/(\d{3,})$/);return {area_id:area,building_no:b,wing:w,label,floor:f||(ax&&d?String(Math.floor(+d[1]/100)):'')};});
   const {error}=await sb.from('units').upsert(rows,{onConflict:'area_id,building_no,wing,label',ignoreDuplicates:true});
   if(error)return toast(error.message);toast(out.length+' units processed');$('#bu').value='';
+}
+async function bulkFloors(){
+  const area=$('#ba').value,b=$('#bb').value.trim(),w=$('#bw').value.trim();
+  const f1=parseInt($('#pf1').value),f2=parseInt($('#pf2').value),n=parseInt($('#pfn').value),s=parseInt($('#pfs').value);
+  if(!area)return toast('Select an area first');
+  if(isNaN(f1)||isNaN(f2)||f2<f1)return toast('Enter a valid floor range');
+  if(!(n>0)||isNaN(s)||s<0)return toast('Enter flats per floor');
+  if((f2-f1+1)*n>5000)return toast('Too many units at once. Maximum 5000');
+  const rows=[];
+  for(let f=f1;f<=f2;f++)for(let i=s;i<s+n;i++){
+    const label=f===0?String(i):String(f*100+i);   // floor 1, flat 1 = 101; ground floor flat 1 = 1
+    rows.push({area_id:area,building_no:b,wing:w,label,floor:String(f)});
+  }
+  if(!await sure(`Add ${rows.length} flats (floors ${f1} to ${f2}, ${n} per floor)?`,'Add'))return;
+  const {error}=await sb.from('units').upsert(rows,{onConflict:'area_id,building_no,wing,label',ignoreDuplicates:true});
+  if(error)return toast(error.message);toast(rows.length+' flats processed');
 }
 async function approve(id){await sb.from('units').update({review:false}).eq('id',id);viewAdmin();}
 async function upd(id,v){const {error}=await sb.from('profiles').update(v).eq('id',id);if(error)toast(error.message);}

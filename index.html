@@ -119,17 +119,16 @@ function loginView(msg){
   <form class="card" onsubmit="login();return false"><h3>Log in</h3>
   <div class="row"><input id="em" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
   <div class="row"><div class="pw"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button type="button" id="tp" onclick="tpw()">Show</button></div></div>
-  <button id="lb" type="submit">Log in</button><button type="button" class="g" style="margin-top:8px" onclick="clearCache()">Clear cache and reload</button><p class="mut" style="margin:8px 0 0;text-align:center"><small>Nothing is saved on this phone. All data is loaded live.</small></p></form></main><div id="toast"></div>`;
+  <button id="lb" type="submit">Log in</button><p class="mut" style="margin:8px 0 0;text-align:center"><small>Nothing is saved on this phone. All data is loaded live.</small></p></form></main><div id="toast"></div>`;
 }
 function tpw(){const i=$('#pw'),sh=i.type==='password';i.type=sh?'text':'password';$('#tp').textContent=sh?'Hide':'Show';}
-async function clearCache(){
+async function wipeCache(){   // runs automatically every time Log in is pressed
   try{localStorage.clear();sessionStorage.clear();if(window.caches)for(const k of await caches.keys())await caches.delete(k);
     if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();}}catch(e){}
-  try{await sb.auth.signOut()}catch(e){}
-  location.replace(location.pathname+'?c='+Date.now());
 }
 async function login(){
   const b=$('#lb');b.disabled=true;b.textContent='Logging in...';
+  await wipeCache();
   const {error}=await sb.auth.signInWithPassword({email:toEmail($('#em').value),password:$('#pw').value});
   if(error){b.disabled=false;b.textContent='Log in';return toast(/invalid/i.test(error.message)?'Wrong username or password':error.message);}
   boot();

@@ -1,36 +1,53 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e2a5a">
 <title>Ganpati Donation Book</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#f3f4f8;color:#1b1f33}
-header{background:#1e2a5a;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-header span{display:flex;align-items:center;gap:6px;font-size:13px}
-nav{display:flex;background:#fff;border-bottom:1px solid #d9dce8;overflow-x:auto}
-nav button{flex:1;width:auto;background:none;color:#555b78;border-radius:0;padding:12px;white-space:nowrap}
-nav button.on{color:#1e2a5a;box-shadow:inset 0 -3px #f0a500}
-main{padding:12px;max-width:900px;margin:auto}
-input,select,textarea,button{font:inherit;padding:10px;border:1px solid #c7cbdc;border-radius:8px;width:100%;background:#fff;color:inherit}
-button{cursor:pointer;background:#1e2a5a;color:#fff;border:0;font-weight:600}
-button.g{background:#e6e8f1;color:#1b1f33}button.r{background:#b3261e}button:disabled{opacity:.5}
-header button{width:auto;padding:5px 10px;background:#ffffff30}
-:focus-visible{outline:3px solid #f0a500;outline-offset:1px}
-.row{display:flex;gap:8px;margin:8px 0;align-items:center}.row>*{flex:1}
-.card{background:#fff;border-radius:8px;padding:10px 12px;margin:8px 0;border:1px solid #e1e4ef}
-.u{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.chip{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.pending{background:#fff1c9;color:#7a5200}.paid{background:#d5f2e0;color:#0b5a2d}.denied{background:#fbdcd9;color:#8c1d18}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.kpi b{display:block;font-size:21px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}td{padding:6px 4px;border-top:1px solid #eceef5}td+td{text-align:right}
-#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center}
-#modal.on{display:flex}#modal>div{background:#fff;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:14px;max-height:92vh;overflow:auto}
-.dot{width:9px;height:9px;border-radius:50%;background:#e57373;display:inline-block}.dot.on{background:#4ade80}
-a{text-decoration:none}
+:root{--bg:#f2f3f8;--card:#fff;--ink:#1b1f33;--mut:#6b7190;--line:#e1e4ef;--pri:#1e2a5a;--hd:#1e2a5a;--acc:#f0a500;--ok:#0b7a43;--okbg:#d5f2e0;--wn:#8a5a00;--wnbg:#fff1c9;--no:#a4231c;--nobg:#fbdcd9}
+@media(prefers-color-scheme:dark){:root{--bg:#0f121e;--card:#1a1f33;--ink:#eceefa;--mut:#9aa1c2;--line:#2b3150;--pri:#6d7dff;--hd:#171b2e;--ok:#6ee7a0;--okbg:#12361f;--wn:#ffd36a;--wnbg:#3a2d08;--no:#ff9b94;--nobg:#3d1512}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{background:var(--hd);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{font-size:17px}header small{display:block;opacity:.85;font-size:12px}
+header button{width:auto;min-height:38px;background:#ffffff30}
+.live{width:9px;height:9px;border-radius:50%;background:#ef6a62;display:inline-block;margin-right:6px}.live.on{background:#4ade80}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;border:0;min-height:58px;padding:6px 2px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button.on{color:var(--pri)}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{padding:12px;max-width:760px;margin:auto}
+input,select,textarea,button{font:inherit;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--pri);color:#fff;border:0;font-weight:600}
+button.g{background:var(--line);color:var(--ink)}button.r{background:#b3261e;color:#fff}button.a{background:var(--acc);color:#241a00}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:8px;margin:8px 0;align-items:center}.row>*{flex:1;min-width:0}.row>.f0{flex:0 0 auto;width:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.mut{color:var(--mut)}.warn{background:var(--wnbg);color:var(--wn)}
+.sticky{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0 4px;padding-top:calc(6px + env(safe-area-inset-top))}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0}
+.tabs button{width:auto;min-height:38px;padding:6px 14px;border-radius:99px;background:var(--line);color:var(--ink);font-weight:500;white-space:nowrap}
+.tabs button.on{background:var(--pri);color:#fff}
+.u{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;min-height:58px;border-left:5px solid var(--line);cursor:pointer}
+.u.paid{border-left-color:var(--ok)}.u.pending{border-left-color:var(--acc)}.u.denied{border-left-color:var(--no)}
+.chip{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.chip.pending{background:var(--wnbg);color:var(--wn)}.chip.paid{background:var(--okbg);color:var(--ok)}.chip.denied{background:var(--nobg);color:var(--no)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kpi .card{margin:0}.kpi b{display:block;font-size:24px}
+.kpi .big{grid-column:1/-1;background:var(--hd);color:#fff;border:0}.kpi .big b{font-size:34px}
+.hb{margin:10px 0}.hb div{display:flex;justify-content:space-between;gap:8px}.hb i{display:block;height:6px;border-radius:6px;background:var(--acc);margin-top:4px}
+#amtbox{font-size:26px;font-weight:700;text-align:center}
+#modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal.on{display:flex}
+#modal>div{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;display:none;max-width:90%;text-align:center}
+a{text-decoration:none}h2,h3{margin:4px 0 8px}
+@media(prefers-reduced-motion:no-preference){#modal>div{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style></head><body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+// Copy the same two values you already use in your current index.html
 const SUPABASE_URL='https://otvquenuamgudauqglac.supabase.co', SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im90dnF1ZW51YW1ndWRhdXFnbGFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTYwMTUsImV4cCI6MjExMjAzMjAxNX0.SrhwnT1sbJsAN8RxfbI5v6e2UEOCbLCvOYRw6kIt15U';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s);
@@ -38,55 +55,68 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
 const one=x=>Array.isArray(x)?x[0]:x;
-let S={tab:'',areas:[],units:[],area:'',q:'',f:'all',from:today(),to:today(),live:false,rows:[]},M={},tm;
+const fresh=()=>({tab:'',areas:[],units:[],area:'',q:'',f:'all',from:today(),to:today(),live:false,rows:[]});
+let S=fresh(),M={},tm;
 const canWrite=()=>['admin','collector'].includes(S.prof?.role);
 const areaName=()=>S.areas.find(a=>a.id===S.area)?.name||'';
 const modal=h=>{$('#modal').innerHTML='<div>'+h+'</div>';$('#modal').classList.add('on')};
 const closeM=()=>$('#modal').classList.remove('on');
-
+let tt;function toast(m){const e=$('#toast');if(!e)return alert(m);e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
+const fld=f=>f.o?`<select id="a_${f.id}">${f.o.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="a_${f.id}" type="${f.t||'text'}" placeholder="${esc(f.p||'')}" value="${esc(f.v||'')}" autocomplete="off">`;
+const ask=(title,fields,ok='Save')=>new Promise(res=>{
+  modal(`<h3>${esc(title)}</h3>${fields.map(f=>`<div class="row">${fld(f)}</div>`).join('')}<div class="row"><button id="ok">${ok}</button><button class="g" id="no">Cancel</button></div>`);
+  $('#ok').onclick=()=>{const o={};fields.forEach(f=>o[f.id]=$('#a_'+f.id).value.trim());closeM();res(o)};
+  $('#no').onclick=()=>{closeM();res(null)};
+  $('#a_'+fields[0].id).focus();
+});
 function wa(d,phone,where){
   const t=`Ganpati Donation Receipt\nReceipt No: ${d.receipt_no}\nDate: ${d.donated_on}\n${where}\nAmount: ${inr(d.amount)} (${d.mode})\nThank you. Ganpati Bappa Morya!`;
   const p=(phone||'').replace(/\D/g,'').slice(-10);
   return 'https://wa.me/'+(p.length===10?'91'+p:'')+'?text='+encodeURIComponent(t);
 }
 
-/* ---------- auth ---------- */
+/* ---------- auth: nothing is cached; every screen reads live from Supabase ---------- */
+// remove any old app data in the browser; keep only the Supabase login token (sb-...)
+function purge(){try{Object.keys(localStorage).filter(k=>!k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch(e){}}
 async function boot(){
+  purge();S=fresh();
   const {data:{session}}=await sb.auth.getSession();
   if(!session)return loginView();
-  S.uid=session.user.id;
+  const {data:{user},error}=await sb.auth.getUser();      // checked on the server, not just in the browser
+  if(error||!user){await sb.auth.signOut();return loginView();}
+  S.uid=user.id;
   const {data:p}=await sb.from('profiles').select('*').eq('id',S.uid).single();
-  if(!p||!p.active){$('#app').innerHTML='<main><div class="card">Your account is not active. Ask the admin to enable it.<button onclick="logout()">Logout</button></div></main>';return;}
+  if(!p||!p.active){$('#app').innerHTML='<main><div class="card"><h3>Account not active</h3><p>Ask the admin to enable your account.</p><button onclick="logout()">Log out</button></div></main>';return;}
   S.prof=p;shell();subscribe();go(canWrite()?'collect':'dash');
 }
 function loginView(){
-  $('#app').innerHTML=`<main><div class="card"><h2>Ganpati Donation Book</h2>
-  <div class="row"><input id="em" type="email" placeholder="Email"></div>
-  <div class="row"><input id="pw" type="password" placeholder="Password"></div>
-  <button onclick="login()">Log in</button></div></main>`;
+  $('#app').innerHTML=`<main style="padding-top:8vh"><form class="card" onsubmit="login();return false"><h2>Ganpati Donation Book</h2><p class="mut">Log in to continue</p>
+  <div class="row"><input id="em" type="email" placeholder="Email" autocomplete="username" required></div>
+  <div class="row"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required></div>
+  <button id="lb" type="submit">Log in</button></form></main><div id="toast"></div>`;
 }
 async function login(){
+  const b=$('#lb');b.disabled=true;b.textContent='Logging in...';
   const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
-  if(error)return alert(error.message);boot();
+  if(error){b.disabled=false;b.textContent='Log in';return toast(error.message);}
+  boot();
 }
-async function logout(){await sb.auth.signOut();location.reload();}
+async function logout(){await sb.auth.signOut();try{localStorage.clear();sessionStorage.clear()}catch(e){}location.reload();}
 
+const T={collect:['Collect','M12 5v14M5 12h14'],list:['Donations','M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],dash:['Dashboard','M5 20V10M12 20V4M19 20v-8'],admin:['Admin','M12 15a3 3 0 100-6 3 3 0 000 6zM12 3v3M12 18v3M3 12h3M18 12h3']};
 function shell(){
-  const T=[...(canWrite()?[['collect','Collect']]:[]),['list','Donations'],['dash','Dashboard'],...(S.prof.role==='admin'?[['admin','Admin']]:[])];
-  $('#app').innerHTML=`<header><b>Ganpati Donation Book</b><span><i id="lv" class="dot" title="Live"></i>${esc(S.prof.name)} (${S.prof.role}) <button onclick="logout()">Log out</button></span></header>
-  <nav>${T.map(([k,l])=>`<button id="t_${k}" onclick="go('${k}')">${l}</button>`).join('')}</nav><main id="main"></main><div id="modal"></div>`;
+  const ks=[...(canWrite()?['collect']:[]),'list','dash',...(S.prof.role==='admin'?['admin']:[])];
+  $('#app').innerHTML=`<header><div><b>Ganpati Donation Book</b><small><i id="lv" class="live"></i>${esc(S.prof.name)} (${S.prof.role})</small></div><button onclick="logout()">Log out</button></header>
+  <main id="main"></main><nav>${ks.map(k=>`<button id="t_${k}" onclick="go('${k}')"><svg viewBox="0 0 24 24"><path d="${T[k][1]}"/></svg>${T[k][0]}</button>`).join('')}</nav><div id="modal"></div><div id="toast"></div>`;
 }
-function go(t){
-  S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id==='t_'+t));
-  ({collect:viewCollect,list:viewList,dash:viewDash,admin:viewAdmin})[t]();
-}
+function go(t){S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id==='t_'+t));({collect:viewCollect,list:viewList,dash:viewDash,admin:viewAdmin})[t]();window.scrollTo(0,0);}
 
-/* ---------- live sync ---------- */
+/* ---------- live sync (about 1 second) ---------- */
 function subscribe(){
   sb.channel('live')
    .on('postgres_changes',{event:'*',schema:'public',table:'donations'},bump)
    .on('postgres_changes',{event:'*',schema:'public',table:'units'},bump)
-   .subscribe(s=>{S.live=s==='SUBSCRIBED';const e=$('#lv');if(e)e.className='dot'+(S.live?' on':'');if(S.live)refresh();});
+   .subscribe(s=>{S.live=s==='SUBSCRIBED';const e=$('#lv');if(e)e.className='live'+(S.live?' on':'');if(S.live)refresh();});
 }
 function bump(){clearTimeout(tm);tm=setTimeout(refresh,700);}
 function refresh(){if(S.tab==='collect')loadUnits();if(S.tab==='dash')loadDash();if(S.tab==='list')loadList();}
@@ -96,80 +126,86 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.prof)re
 /* ---------- collect ---------- */
 async function viewCollect(){
   if(!S.areas.length){const {data}=await sb.from('areas').select('*').eq('active',true).order('name');S.areas=data||[];}
-  $('#main').innerHTML=`<div class="row"><select onchange="S.area=this.value;loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select>
-  <button class="g" style="flex:0 0 auto;width:auto" onclick="addUnit()">Add unit</button></div>
-  <div class="row"><input placeholder="Search unit or name" value="${esc(S.q)}" oninput="S.q=this.value;drawUnits()">
-  <select onchange="S.f=this.value;drawUnits()">${['all','pending','paid','denied'].map(f=>`<option ${f===S.f?'selected':''}>${f}</option>`).join('')}</select></div><div id="ul"></div>`;
+  $('#main').innerHTML=`<div class="sticky"><div class="row" style="margin-top:0"><select onchange="S.area=this.value;loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select><button class="f0 a" onclick="addUnit()">+ Unit</button></div>
+  <input type="search" placeholder="Search unit or name" value="${esc(S.q)}" oninput="S.q=this.value;drawUnits()">
+  <div class="tabs" style="margin-top:6px">${['all','pending','paid','denied'].map(f=>`<button class="${f===S.f?'on':''}" onclick="S.f='${f}';viewCollect()">${f}</button>`).join('')}</div></div><div id="ul"></div>`;
   loadUnits();
 }
 async function loadUnits(){
   if(!S.area){S.units=[];return drawUnits();}
   const {data,error}=await sb.from('units').select('*').eq('area_id',S.area).eq('active',true).range(0,4999);
-  if(error)return alert(error.message);
+  if(error)return toast(error.message);
   S.units=data.sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true}));drawUnits();
 }
 function drawUnits(){
-  const el=$('#ul');if(!el)return;const q=S.q.toLowerCase();
-  const c=k=>S.units.filter(x=>x.status===k).length;
+  const el=$('#ul');if(!el)return;
+  if(!S.area){el.innerHTML=`<p class="mut">${S.areas.length?'Select an area to see its units.':'No areas yet. An admin can add them in the Admin tab.'}</p>`;return;}
+  const n=S.units.length,c=k=>S.units.filter(x=>x.status===k).length,q=S.q.toLowerCase();
   const u=S.units.filter(x=>(S.f==='all'||x.status===S.f)&&(x.label+' '+(x.owner_name||'')).toLowerCase().includes(q));
-  el.innerHTML=S.area?`<small>Paid ${c('paid')}, pending ${c('pending')}, denied ${c('denied')}</small>`+
-   u.map(x=>`<div class="card u" onclick="openUnit('${x.id}')"><span><b>${esc(x.label)}</b> ${esc(x.owner_name||'')}${x.review?' (new)':''}</span><span class="chip ${x.status}">${x.status}</span></div>`).join(''):'<p>Select an area to see its units.</p>';
+  el.innerHTML=`<div class="card"><div class="row" style="margin:0"><b>${c('paid')} of ${n} paid</b><span class="mut" style="text-align:right">${c('pending')} pending, ${c('denied')} denied</span></div>
+  <div class="bar" style="margin-top:8px"><i style="width:${n?c('paid')/n*100:0}%;background:var(--ok)"></i><i style="width:${n?c('denied')/n*100:0}%;background:var(--no)"></i></div></div>`+
+  (u.map(x=>`<div class="card u ${x.status}" onclick="openUnit('${x.id}')"><div><b>${esc(x.label)}</b>${x.review?' <small class="mut">(new)</small>':''}<div class="mut">${esc(x.owner_name||'')}</div></div><span class="chip ${x.status}">${x.status}</span></div>`).join('')||'<p class="mut">No units match.</p>');
 }
 async function openUnit(id){
   const u=S.units.find(x=>x.id===id);M={unit:u,key:crypto.randomUUID()};
   const {data}=await sb.from('donations').select('receipt_no,amount,donated_on,mode,profiles(name)').eq('unit_id',id).eq('status','active').order('receipt_no',{ascending:false});
-  const adm=S.prof.role==='admin';
   modal(`<h3>${esc(areaName())}: ${esc(u.label)} <span class="chip ${u.status}">${u.status}</span></h3>
-  ${u.status==='denied'?`<small>Reason: ${esc(u.denied_reason)}</small>`:''}
-  ${(data||[]).length?`<div class="card pending">Already donated:${data.map(d=>`<br>#${d.receipt_no} ${inr(d.amount)} ${d.mode}, ${d.donated_on}, ${esc(one(d.profiles)?.name)}`).join('')}</div>`:''}
-  <div class="row"><input id="am" type="number" inputmode="decimal" min="1" placeholder="Amount (₹)"></div>
-  <div class="row"><select id="md"><option>cash</option><option>upi</option><option>cheque</option><option>other</option></select>${adm?`<input id="dt" type="date" value="${today()}">`:''}</div>
+  ${u.status==='denied'?`<p class="mut">Denied: ${esc(u.denied_reason)}</p>`:''}
+  ${(data||[]).length?`<div class="card warn">Already donated:${data.map(d=>`<br>#${d.receipt_no} ${inr(d.amount)} ${d.mode}, ${d.donated_on}, ${esc(one(d.profiles)?.name)}`).join('')}</div>`:''}
+  <input id="am" type="number" inputmode="numeric" min="1" placeholder="Amount (₹)" style="font-size:26px;font-weight:700;text-align:center">
+  <div class="tabs" style="margin:8px 0">${[51,101,251,501,1001,2101].map(v=>`<button onclick="$('#am').value=${v}">${v}</button>`).join('')}</div>
+  <div class="row"><select id="md"><option>cash</option><option>upi</option><option>cheque</option><option>other</option></select>${S.prof.role==='admin'?`<input id="dt" type="date" value="${today()}">`:''}</div>
   <div class="row"><input id="dn" placeholder="Donor name (optional)" value="${esc(u.owner_name||'')}"></div>
-  <div class="row"><input id="ph" type="tel" placeholder="Mobile for WhatsApp receipt (optional)"></div>
-  <div class="row"><button id="sv" onclick="saveDon()">Save donation</button><button class="g" onclick="closeM()">Close</button></div>
+  <div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Mobile for WhatsApp receipt (optional)"></div>
+  <div class="row"><button id="sv" class="a" onclick="saveDon()">Save donation</button><button class="g" onclick="closeM()">Close</button></div>
   ${u.status==='paid'?'':`<div class="row"><button class="g" onclick="deny(${u.status!=='denied'})">${u.status==='denied'?'Remove denied':'Mark denied'}</button></div>`}`);
 }
 async function saveDon(){
   const b=$('#sv');if(b.disabled)return;const amt=+$('#am').value;
-  if(!(amt>0))return alert('Enter the amount');
-  b.disabled=true;b.textContent='Saving...';
-  const ph=$('#ph').value;
+  if(!(amt>0))return toast('Enter the amount');
+  b.disabled=true;b.textContent='Saving...';const ph=$('#ph').value;
   const {data,error}=await sb.rpc('add_donation',{p_unit:M.unit.id,p_amount:amt,p_mode:$('#md').value,p_donor:$('#dn').value,p_phone:ph,p_key:M.key,p_date:$('#dt')?.value||null});
-  if(error){b.disabled=false;b.textContent='Save donation';return alert(error.message);}
-  modal(`<h3>Receipt #${data.receipt_no} saved</h3><p>${esc(areaName())}: ${esc(M.unit.label)}<br><b>${inr(data.amount)}</b>, ${data.mode}, ${data.donated_on}</p>
-  <div class="row"><a href="${wa(data,ph,areaName()+': '+M.unit.label)}" target="_blank" rel="noopener"><button>Send on WhatsApp</button></a><button class="g" onclick="closeM()">Done</button></div>`);
+  if(error){b.disabled=false;b.textContent='Save donation';return toast(error.message);}
+  modal(`<h3>Receipt #${data.receipt_no} saved</h3><p>${esc(areaName())}: ${esc(M.unit.label)}<br><b style="font-size:24px">${inr(data.amount)}</b><br><span class="mut">${data.mode}, ${data.donated_on}</span></p>
+  <div class="row"><a href="${wa(data,ph,areaName()+': '+M.unit.label)}" target="_blank" rel="noopener"><button class="a">Send on WhatsApp</button></a><button class="g" onclick="closeM()">Done</button></div>`);
   loadUnits();
 }
 async function deny(on){
-  let r=null;if(on){r=prompt('Reason for denial (optional)');if(r===null)return;}
+  let r='';if(on){const o=await ask('Mark as denied',[{id:'r',p:'Reason (optional)'}],'Mark denied');if(!o)return;r=o.r;}
   const {error}=await sb.rpc('set_unit_denied',{p_unit:M.unit.id,p_deny:on,p_reason:r});
-  if(error)return alert(error.message);closeM();loadUnits();
+  if(error)return toast(error.message);loadUnits();
 }
 async function addUnit(){
-  if(!S.area)return alert('Select an area first');
-  const l=prompt('New unit number or name');if(!l)return;
-  const o=prompt('Owner or occupant name (optional)')||'';
-  const {error}=await sb.rpc('add_unit',{p_area:S.area,p_label:l.trim(),p_owner:o.trim()});
-  if(error)return alert(error.message);loadUnits();
+  if(!S.area)return toast('Select an area first');
+  const o=await ask('Add unit',[{id:'l',p:'Unit number or name'},{id:'o',p:'Owner or occupant (optional)'}]);if(!o||!o.l)return;
+  const {error}=await sb.rpc('add_unit',{p_area:S.area,p_label:o.l,p_owner:o.o});
+  if(error)return toast(error.message);loadUnits();
 }
 
+/* ---------- date range ---------- */
+const PR=['Today','Yesterday','7 days','All'];
+const rangeBar=fn=>`<div class="sticky"><div class="tabs">${PR.map(k=>`<button onclick="setR('${k}')">${k}</button>`).join('')}</div><div class="row"><input type="date" value="${S.from}" onchange="S.from=this.value;${fn}()"><input type="date" value="${S.to}" onchange="S.to=this.value;${fn}()"></div></div>`;
+function setR(k){const t=today(),sh=n=>new Date(Date.parse(t)-n*864e5).toISOString().slice(0,10);
+  if(k==='All'){S.from='2000-01-01';S.to=t}else if(k==='Yesterday'){S.from=S.to=sh(1)}else{S.from=sh(k==='7 days'?6:0);S.to=t}
+  go(S.tab);}
+
 /* ---------- donations list ---------- */
-const dateBar=fn=>`<div class="row"><input type="date" value="${S.from}" onchange="S.from=this.value;${fn}()"><input type="date" value="${S.to}" onchange="S.to=this.value;${fn}()"></div>`;
-function viewList(){$('#main').innerHTML=dateBar('loadList')+'<div id="ls"></div><button class="g" onclick="csv()">Export CSV</button>';loadList();}
+function viewList(){$('#main').innerHTML=rangeBar('loadList')+'<div id="ls"></div><button class="g" onclick="csv()">Export CSV</button>';loadList();}
 async function loadList(){
   let q=sb.from('donations').select('*,units(label,areas(name)),profiles(name),donor_contacts(phone)').gte('donated_on',S.from).lte('donated_on',S.to).order('receipt_no',{ascending:false}).range(0,4999);
   if(S.prof.role==='collector')q=q.eq('collector_id',S.uid);
-  const {data,error}=await q;if(error)return alert(error.message);
+  const {data,error}=await q;if(error)return toast(error.message);
   S.rows=data;const el=$('#ls');if(!el)return;const a=data.filter(r=>r.status==='active');
-  el.innerHTML=`<p><b>${a.length}</b> donations, <b>${inr(a.reduce((s,r)=>s+ +r.amount,0))}</b></p>`+data.slice(0,300).map(r=>{
+  el.innerHTML=`<div class="card"><b>${a.length}</b> donations, <b>${inr(a.reduce((s,r)=>s+ +r.amount,0))}</b>${data.length>300?'<br><small class="mut">Showing the latest 300. Export CSV for all.</small>':''}</div>`+data.slice(0,300).map(r=>{
     const p=one(r.donor_contacts)?.phone,un=one(r.units),nm=(one(un?.areas)?.name||'')+': '+(un?.label||'');
     const mine=S.prof.role==='admin'||(r.collector_id===S.uid&&r.donated_on===today());
-    return `<div class="card" ${r.status==='cancelled'?'style="opacity:.55"':''}><b>#${r.receipt_no}</b> ${inr(r.amount)}, ${r.mode}<br>${esc(nm)}, ${r.donated_on}<br><small>${esc(one(r.profiles)?.name)} ${esc(r.donor_name||'')}</small>
-    ${r.status==='active'?`<div class="row">${p?`<a href="${wa(r,p,nm)}" target="_blank" rel="noopener"><button class="g">WhatsApp</button></a>`:''}${mine&&canWrite()?`<button class="r" onclick="cancelD('${r.id}')">Cancel</button>`:''}</div>`:`<br><small>Cancelled: ${esc(r.cancel_reason||'')}</small>`}</div>`;}).join('');
+    return `<div class="card" ${r.status==='cancelled'?'style="opacity:.55"':''}><div class="row" style="margin:0"><b>#${r.receipt_no}</b><b style="text-align:right;font-size:18px">${inr(r.amount)}</b></div>
+    ${esc(nm)}<div class="mut">${r.donated_on}, ${r.mode}, ${esc(one(r.profiles)?.name)} ${esc(r.donor_name||'')}</div>
+    ${r.status==='active'?`<div class="row">${p?`<a href="${wa(r,p,nm)}" target="_blank" rel="noopener"><button class="g">WhatsApp</button></a>`:''}${mine&&canWrite()?`<button class="r" onclick="cancelD('${r.id}')">Cancel</button>`:''}</div>`:`<div class="mut">Cancelled: ${esc(r.cancel_reason||'')}</div>`}</div>`;}).join('');
 }
 async function cancelD(id){
-  const r=prompt('Reason for cancelling');if(!r)return;
-  const {error}=await sb.rpc('cancel_donation',{p_id:id,p_reason:r});if(error)alert(error.message);loadList();
+  const o=await ask('Cancel this donation',[{id:'r',p:'Reason (required)'}],'Cancel donation');if(!o||!o.r)return;
+  const {error}=await sb.rpc('cancel_donation',{p_id:id,p_reason:o.r});if(error)toast(error.message);loadList();
 }
 function csv(){
   const L=[['Receipt','Date','Area','Unit','Amount','Mode','Collector','Donor','Phone','Status'],...S.rows.map(r=>{const un=one(r.units);
@@ -179,34 +215,53 @@ function csv(){
 }
 
 /* ---------- dashboard ---------- */
-function viewDash(){$('#main').innerHTML=dateBar('loadDash')+'<div id="ds"></div>';loadDash();}
+function viewDash(){$('#main').innerHTML=rangeBar('loadDash')+'<div id="ds"></div>';loadDash();}
 async function loadDash(){
   const {data:d,error}=await sb.rpc('dash',{p_from:S.from,p_to:S.to});
-  if(error)return alert(error.message);const el=$('#ds');if(!el)return;
-  const tb=(t,a)=>`<div class="card"><b>${t}</b><table>${(a||[]).map(x=>`<tr><td>${esc(x.k)}</td><td>${x.n}</td><td>${inr(x.amt)}</td></tr>`).join('')||'<tr><td>No donations in this range</td></tr>'}</table></div>`;
-  el.innerHTML=`<div class="kpi"><div class="card">Collected<b>${inr(d.total)}</b></div><div class="card">Donations<b>${d.count}</b></div><div class="card">Paid units<b>${d.paid}</b></div><div class="card">Pending units<b>${d.pending}</b></div><div class="card">Denied units<b>${d.denied}</b></div></div>
-  ${tb('By collector',d.by_collector)}${tb('By area',d.by_area)}${tb('By payment mode',d.by_mode)}${tb('By day',d.by_day)}`;
+  if(error)return toast(error.message);const el=$('#ds');if(!el)return;
+  const hb=(t,a)=>{const m=Math.max(1,...(a||[]).map(x=>+x.amt));return `<div class="card"><b>${t}</b>${(a||[]).map(x=>`<div class="hb"><div><span>${esc(x.k)} <small class="mut">(${x.n})</small></span><b>${inr(x.amt)}</b></div><i style="width:${x.amt/m*100}%"></i></div>`).join('')||'<p class="mut">No donations in this range</p>'}</div>`};
+  el.innerHTML=`<div class="kpi"><div class="card big">Collected<b>${inr(d.total)}</b>${d.count} donations</div><div class="card">Paid units<b style="color:var(--ok)">${d.paid}</b></div><div class="card">Pending<b style="color:var(--wn)">${d.pending}</b></div><div class="card">Denied<b style="color:var(--no)">${d.denied}</b></div></div>
+  ${hb('By collector',d.by_collector)}${hb('By area',d.by_area)}${hb('By payment mode',d.by_mode)}${hb('By day',d.by_day)}`;
 }
 
 /* ---------- admin ---------- */
+async function callAdmin(body){
+  const {data,error}=await sb.functions.invoke('admin-users',{body});
+  if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m);}
+  if(data?.error)throw new Error(data.error);return data;
+}
 async function viewAdmin(){
   const [{data:us},{data:rv},{data:ar}]=await Promise.all([
     sb.from('profiles').select('*').order('name'),
     sb.from('units').select('id,label,owner_name,areas(name)').eq('review',true).limit(100),
     sb.from('areas').select('*').order('name')]);
   S.areas=(ar||[]).filter(a=>a.active);
-  $('#main').innerHTML=`<div class="card"><b>Add area</b><div class="row"><input id="an" placeholder="Area name"><select id="at"><option>building</option><option>slum</option><option>shop</option></select></div><button onclick="addArea()">Add area</button></div>
-  <div class="card"><b>Add units in bulk</b><div class="row"><select id="ba">${S.areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+  $('#main').innerHTML=`<div class="card"><h3>Create user</h3>
+  <div class="row"><input id="un" placeholder="Full name"></div><div class="row"><input id="ue" type="email" placeholder="Email (used to log in)" autocomplete="off"></div>
+  <div class="row"><input id="up" type="text" placeholder="Password (min 8 characters)" autocomplete="off"><select id="ur"><option>collector</option><option>viewer</option><option>admin</option></select></div>
+  <button id="ub" onclick="newUser()">Create user</button></div>
+  <div class="card"><h3>Users</h3>${(us||[]).map(p=>`<div class="card" style="margin:8px 0"><div class="row" style="margin-top:0"><b onclick="ren('${p.id}')" style="cursor:pointer">${esc(p.name)}</b><button class="g f0" onclick="resetPw('${p.id}')">Reset password</button></div>
+  <div class="row"><select onchange="upd('${p.id}',{role:this.value})">${['admin','collector','viewer'].map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>
+  <select ${p.id===S.uid?'disabled':''} onchange="upd('${p.id}',{active:this.value==='1'})"><option value="1" ${p.active?'selected':''}>active</option><option value="0" ${p.active?'':'selected'}>disabled</option></select></div></div>`).join('')}<small class="mut">Tap a name to rename.</small></div>
+  <div class="card"><h3>Add area</h3><div class="row"><input id="an" placeholder="Area name"><select id="at"><option>building</option><option>slum</option><option>shop</option></select></div><button onclick="addArea()">Add area</button></div>
+  <div class="card"><h3>Add units in bulk</h3><div class="row"><select id="ba">${S.areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
   <div class="row"><textarea id="bu" rows="4" placeholder="One per line. Ranges work: 101-110 or Room 1-20"></textarea></div><button onclick="bulk()">Add units</button></div>
-  ${(rv||[]).length?`<div class="card"><b>Units added by collectors</b>${rv.map(x=>`<div class="row"><span>${esc(one(x.areas)?.name)}: ${esc(x.label)} ${esc(x.owner_name||'')}</span><button class="g" onclick="approve('${x.id}')">Approve</button></div>`).join('')}</div>`:''}
-  <div class="card"><b>Users</b><br><small>Create logins in Supabase (Authentication, Users), then set the role here. Tap a name to rename.</small>
-  ${(us||[]).map(p=>`<div class="row"><span onclick="ren('${p.id}')" style="cursor:pointer">${esc(p.name)}</span>
-  <select onchange="upd('${p.id}',{role:this.value})">${['admin','collector','viewer'].map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>
-  <select onchange="upd('${p.id}',{active:this.value==='1'})"><option value="1" ${p.active?'selected':''}>active</option><option value="0" ${p.active?'':'selected'}>disabled</option></select></div>`).join('')}</div>`;
+  ${(rv||[]).length?`<div class="card"><h3>Units added by collectors</h3>${rv.map(x=>`<div class="row"><span>${esc(one(x.areas)?.name)}: ${esc(x.label)} ${esc(x.owner_name||'')}</span><button class="g f0" onclick="approve('${x.id}')">Approve</button></div>`).join('')}</div>`:''}`;
+}
+async function newUser(){
+  const o={action:'create',name:$('#un').value.trim(),email:$('#ue').value.trim(),password:$('#up').value,role:$('#ur').value};
+  if(!o.email||o.password.length<8)return toast('Enter an email and a password of at least 8 characters');
+  const b=$('#ub');b.disabled=true;b.textContent='Creating...';
+  try{await callAdmin(o);toast('User created');viewAdmin();}catch(e){toast(e.message);b.disabled=false;b.textContent='Create user';}
+}
+async function resetPw(id){
+  const o=await ask('Set a new password',[{id:'p',p:'At least 8 characters'}],'Change password');if(!o)return;
+  if(o.p.length<8)return toast('Minimum 8 characters');
+  try{await callAdmin({action:'reset',id,password:o.p});toast('Password changed');}catch(e){toast(e.message);}
 }
 async function addArea(){
   const n=$('#an').value.trim();if(!n)return;
-  const {error}=await sb.from('areas').insert({name:n,type:$('#at').value});if(error)return alert(error.message);viewAdmin();
+  const {error}=await sb.from('areas').insert({name:n,type:$('#at').value});if(error)return toast(error.message);viewAdmin();
 }
 async function bulk(){
   const area=$('#ba').value,out=[];
@@ -216,11 +271,11 @@ async function bulk(){
   }
   if(!area||!out.length)return;
   const {error}=await sb.from('units').upsert(out.map(label=>({area_id:area,label})),{onConflict:'area_id,label',ignoreDuplicates:true});
-  if(error)return alert(error.message);alert(out.length+' units processed');$('#bu').value='';
+  if(error)return toast(error.message);toast(out.length+' units processed');$('#bu').value='';
 }
 async function approve(id){await sb.from('units').update({review:false}).eq('id',id);viewAdmin();}
-async function upd(id,v){const {error}=await sb.from('profiles').update(v).eq('id',id);if(error)alert(error.message);}
-async function ren(id){const n=prompt('Name');if(n){await sb.from('profiles').update({name:n}).eq('id',id);viewAdmin();}}
+async function upd(id,v){const {error}=await sb.from('profiles').update(v).eq('id',id);if(error)toast(error.message);}
+async function ren(id){const o=await ask('Rename user',[{id:'n',p:'Name'}]);if(o&&o.n){await sb.from('profiles').update({name:o.n}).eq('id',id);viewAdmin();}}
 
 boot();
 </script></body></html>

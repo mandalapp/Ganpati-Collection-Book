@@ -56,6 +56,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
 const one=x=>Array.isArray(x)?x[0]:x;
+const ADMIN_FN='dynamic-service';   // name of the Edge Function that holds the admin-users code (see Supabase > Edge Functions)
 const DOM='@ganpati.app';                       // usernames are stored as username@ganpati.app (no real email needed)
 const toEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+DOM};
 const fresh=()=>({tab:'',areas:[],units:[],area:'',q:'',f:'all',fb:'',fw:'',ff:'',from:today(),to:today(),live:false,rows:[]});
@@ -278,7 +279,7 @@ async function loadDash(){
 
 /* ---------- admin ---------- */
 async function callAdmin(body){
-  const {data,error}=await sb.functions.invoke('admin-users',{body});
+  const {data,error}=await sb.functions.invoke(ADMIN_FN,{body});
   if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m);}
   if(data?.error)throw new Error(data.error);return data;
 }

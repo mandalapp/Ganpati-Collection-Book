@@ -310,7 +310,7 @@ function renderAF(){
   const id=$('#caa').value,ex=S.allAreas.find(a=>a.id===id),t=ex?ex.type:($('#at')?.value||'building');
   $('#afw').innerHTML=ex?'':`<div class="row"><input id="an" placeholder="Area name (e.g. Sai Nagar)"><select id="at" onchange="renderAF()">${['building','slum','shop'].map(x=>`<option ${x===t?'selected':''}>${x}</option>`).join('')}</select></div>`;
   const n=(i,p,v='')=>`<div><small class="mut">${p}</small><input id="${i}" type="number" inputmode="numeric" min="0" value="${v}"></div>`;
-  $('#af').innerHTML=t==='building'?`<div class="row"><div><small class="mut">Building name</small><input id="cb" placeholder="e.g. Sai Heights"></div></div><div class="row">${n('cw','Wings (0 = no wings)',0)}${n('cf','Floors in each wing')}</div><div class="row">${n('cp','Flats on each floor')}${n('cs','Shops in building',0)}</div><small class="mut">Wings are named A, B, C. Flats on floor 1 are 101, 102 and so on. Shops are on the ground floor.</small>`
+  $('#af').innerHTML=t==='building'?`<div class="row"><div><small class="mut">Building name</small><input id="cb" placeholder="e.g. Sai Heights"></div></div><div class="row">${n('cw','Wings (0 = no wings)',0)}${n('cf','Floors in each wing')}</div><div class="row"><div><small class="mut">Wing names (optional): type letters like A, B, C, D</small><input id="cwn" placeholder="A, B, C, D" autocapitalize="characters"></div></div><div class="row">${n('cp','Flats on each floor')}${n('cs','Shops in building',0)}</div><small class="mut">Leave wing names empty to get A, B, C automatically from the wings count. Flats on floor 1 are 101, 102 and so on. Shops are on the ground floor.</small>`
    :`<div class="row">${n('cr',t==='slum'?'How many rooms':'How many shops')}</div><small class="mut">${t==='slum'?'Rooms are numbered 1, 2, 3. At collection time the collector can also type the exact room number.':'Shops are named Shop 1, Shop 2 and so on.'}</small>`;
 }
 async function createArea(){
@@ -318,7 +318,9 @@ async function createArea(){
   let nm='';if(!ex){nm=$('#an').value.trim();if(!nm)return toast('Enter the area name');}
   if(t==='building'){
     const b=$('#cb').value.trim(),W=g('cw'),F=g('cf'),P=g('cp'),Sh=g('cs');
-    for(let w=0;w<Math.max(W,1);w++){const wing=W?(w<26?String.fromCharCode(65+w):'W'+(w+1)):'';
+    const names=($('#cwn').value||'').split(/[\s,]+/).filter(Boolean).map(x=>x.toUpperCase());
+    const wl=names.length?names:W?Array.from({length:W},(_,w)=>w<26?String.fromCharCode(65+w):'W'+(w+1)):[''];
+    for(const wing of wl){
       for(let f=1;f<=F;f++)for(let i=1;i<=P;i++)rows.push({building_no:b,wing,label:String(f*100+i),floor:String(f)});}
     for(let i=1;i<=Sh;i++)rows.push({building_no:b,wing:'',label:'Shop '+i,floor:'0'});
   }else{const R=g('cr');for(let i=1;i<=R;i++)rows.push({building_no:'',wing:'',label:t==='slum'?String(i):'Shop '+i,floor:''});}

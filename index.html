@@ -47,6 +47,26 @@ button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}bu
 #df{flex-wrap:wrap}#df>*{flex:1 1 30%}
 a{text-decoration:none}h2,h3{margin:4px 0 8px}
 @media(prefers-reduced-motion:no-preference){#modal>div{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}img,svg{max-width:100%}button{touch-action:manipulation}
+.card{overflow-wrap:anywhere}.t b,.t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=date]{min-width:0}#modal>div{max-height:92dvh;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){
+ header{gap:8px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ .lg{height:34px}header b{font-size:15px}header small{font-size:11px}header button{padding:6px 10px;min-height:34px;font-size:13px}
+ main{padding:10px}
+ .row{flex-wrap:wrap}.row>*{flex:1 1 100px}.row>.f0{flex:0 0 auto}
+ #df>*{flex:1 1 45%}
+ .sticky.col{position:static}
+ .kpi{gap:6px}.kpi .card{padding:10px}.kpi b{font-size:20px}.kpi .big b{font-size:30px}
+ .login{padding-top:4vh}.login .lg{height:80px}.login .lgs{gap:10px}
+ .card{padding:12px}.u{min-height:56px}
+ .tabs button{padding:6px 12px}
+ nav button{font-size:11px}
+ #amtbox,#am{font-size:24px}
+ #toast{bottom:84px}
+}
+@media(max-width:360px){.lg{height:30px}header b{font-size:14px}.kpi b{font-size:18px}.chip{font-size:11px;padding:3px 8px}}
+@media(min-width:900px){main{max-width:820px}}
 </style></head><body>
 <div id="app"></div><div id="idle">Logging out in <span>30</span>s for inactivity. Tap anywhere to stay logged in.</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -164,7 +184,7 @@ const dupMsg=e=>e.code==='23505'?'This building, wing and room number already ex
 const FL={fb:'buildings',fw:'wings',ff:'floors'};
 async function viewCollect(){
   if(!S.areas.length){const {data}=await sb.from('areas').select('*').eq('active',true).order('name');S.areas=data||[];}
-  $('#main').innerHTML=`<div class="sticky"><div class="row" style="margin-top:0"><select onchange="S.area=this.value;S.fb=S.fw=S.ff=S.fk='';loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select></div>
+  $('#main').innerHTML=`<div class="sticky col"><div class="row" style="margin-top:0"><select onchange="S.area=this.value;S.fb=S.fw=S.ff=S.fk='';loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select></div>
   <input type="search" placeholder="Search room, name, wing, building" value="${esc(S.q)}" oninput="S.q=this.value;drawUnits()">
   <div id="df" class="row"></div>
   <div class="tabs" style="margin-top:6px">${['all','pending','paid','denied'].map(f=>`<button class="${f===S.f?'on':''}" onclick="S.f='${f}';viewCollect()">${f}</button>`).join('')}</div></div><div id="ul"></div>`;
@@ -351,7 +371,7 @@ async function resetPw(id){
 async function delUser(id){
   const p=(await sb.from('profiles').select('name').eq('id',id).single()).data;
   if(!await sure('Delete user '+(p?.name||'')+'? This cannot be undone.'))return;
-  try{await callAdmin({action:'delete',id});toast('User deleted');viewAdmin();}catch(e){toast(e.message);}
+  const {error}=await sb.rpc('delete_user',{p_id:id});if(error)return toast(error.message);toast('User deleted');viewAdmin();
 }
 async function addArea(){
   const n=$('#an').value.trim();if(!n)return;

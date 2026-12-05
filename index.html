@@ -296,7 +296,7 @@ async function viewAdmin(){
   <div class="row"><input id="ue" placeholder="Username (letters and numbers, e.g. rahul01)" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
   <div class="row"><input id="up" type="text" placeholder="Password (min 8 characters)" autocomplete="off"><select id="ur"><option>collector</option><option>viewer</option><option>admin</option></select></div>
   <button id="ub" onclick="newUser()">Create user</button></div>
-  <div class="card"><h3>Users</h3>${(us||[]).map(p=>`<div class="card" style="margin:8px 0;box-shadow:none"><div class="row" style="margin-top:0"><b onclick="ren('${p.id}')" style="cursor:pointer">${esc(p.name)}</b><button class="g f0" onclick="resetPw('${p.id}')">Reset password</button></div>
+  <div class="card"><h3>Users</h3>${(us||[]).map(p=>`<div class="card" style="margin:8px 0;box-shadow:none"><div class="row" style="margin-top:0"><b onclick="ren('${p.id}')" style="cursor:pointer">${esc(p.name)}</b><button class="g f0" onclick="resetPw('${p.id}')">Reset password</button>${p.id===S.uid?'':`<button class="r f0" onclick="delUser('${p.id}')">Delete</button>`}</div>
   <div class="row"><select onchange="upd('${p.id}',{role:this.value})">${['admin','collector','viewer'].map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>
   <select ${p.id===S.uid?'disabled':''} onchange="upd('${p.id}',{active:this.value==='1'})"><option value="1" ${p.active?'selected':''}>active</option><option value="0" ${p.active?'':'selected'}>disabled</option></select></div></div>`).join('')}<small class="mut">Tap a name to rename.</small></div>
   <div class="card"><h3>Areas</h3>${S.allAreas.map(a=>`<div class="row"><span><b>${esc(a.name)}</b> <small class="mut">${a.type}${a.active?'':', hidden'}</small></span><button class="g f0" onclick="editArea('${a.id}')">Edit</button><button class="r f0" onclick="delArea('${a.id}')">Delete</button></div>`).join('')||'<p class="mut">No areas yet</p>'}
@@ -344,6 +344,11 @@ async function resetPw(id){
   const o=await ask('Set a new password',[{id:'p',p:'At least 8 characters'}],'Change password');if(!o)return;
   if(o.p.length<8)return toast('Minimum 8 characters');
   try{await callAdmin({action:'reset',id,password:o.p});toast('Password changed');}catch(e){toast(e.message);}
+}
+async function delUser(id){
+  const p=(await sb.from('profiles').select('name').eq('id',id).single()).data;
+  if(!await sure('Delete user '+(p?.name||'')+'? This cannot be undone.'))return;
+  try{await callAdmin({action:'delete',id});toast('User deleted');viewAdmin();}catch(e){toast(e.message);}
 }
 async function addArea(){
   const n=$('#an').value.trim();if(!n)return;

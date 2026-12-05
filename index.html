@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ganpati Donation Book</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#f3f4f8;color:#1b1f33}
+header{background:#1e2a5a;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header span{display:flex;align-items:center;gap:6px;font-size:13px}
+nav{display:flex;background:#fff;border-bottom:1px solid #d9dce8;overflow-x:auto}
+nav button{flex:1;width:auto;background:none;color:#555b78;border-radius:0;padding:12px;white-space:nowrap}
+nav button.on{color:#1e2a5a;box-shadow:inset 0 -3px #f0a500}
+main{padding:12px;max-width:900px;margin:auto}
+input,select,textarea,button{font:inherit;padding:10px;border:1px solid #c7cbdc;border-radius:8px;width:100%;background:#fff;color:inherit}
+button{cursor:pointer;background:#1e2a5a;color:#fff;border:0;font-weight:600}
+button.g{background:#e6e8f1;color:#1b1f33}button.r{background:#b3261e}button:disabled{opacity:.5}
+header button{width:auto;padding:5px 10px;background:#ffffff30}
+:focus-visible{outline:3px solid #f0a500;outline-offset:1px}
+.row{display:flex;gap:8px;margin:8px 0;align-items:center}.row>*{flex:1}
+.card{background:#fff;border-radius:8px;padding:10px 12px;margin:8px 0;border:1px solid #e1e4ef}
+.u{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.chip{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pending{background:#fff1c9;color:#7a5200}.paid{background:#d5f2e0;color:#0b5a2d}.denied{background:#fbdcd9;color:#8c1d18}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.kpi b{display:block;font-size:21px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}td{padding:6px 4px;border-top:1px solid #eceef5}td+td{text-align:right}
+#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}#modal>div{background:#fff;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:14px;max-height:92vh;overflow:auto}
+.dot{width:9px;height:9px;border-radius:50%;background:#e57373;display:inline-block}.dot.on{background:#4ade80}
+a{text-decoration:none}
+</style></head><body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://supabase.com/dashboard/project/otvquenuamgudauqglac/settings/api-keys', SUPABASE_KEY='sb_publishable_bXLXvShVCP3KcL8re98l9w_dZpAw1-O';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+const one=x=>Array.isArray(x)?x[0]:x;
+let S={tab:'',areas:[],units:[],area:'',q:'',f:'all',from:today(),to:today(),live:false,rows:[]},M={},tm;
+const canWrite=()=>['admin','collector'].includes(S.prof?.role);
+const areaName=()=>S.areas.find(a=>a.id===S.area)?.name||'';
+const modal=h=>{$('#modal').innerHTML='<div>'+h+'</div>';$('#modal').classList.add('on')};
+const closeM=()=>$('#modal').classList.remove('on');
+
+function wa(d,phone,where){
+  const t=`Ganpati Donation Receipt\nReceipt No: ${d.receipt_no}\nDate: ${d.donated_on}\n${where}\nAmount: ${inr(d.amount)} (${d.mode})\nThank you. Ganpati Bappa Morya!`;
+  const p=(phone||'').replace(/\D/g,'').slice(-10);
+  return 'https://wa.me/'+(p.length===10?'91'+p:'')+'?text='+encodeURIComponent(t);
+}
+
+/* ---------- auth ---------- */
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return loginView();
+  S.uid=session.user.id;
+  const {data:p}=await sb.from('profiles').select('*').eq('id',S.uid).single();
+  if(!p||!p.active){$('#app').innerHTML='<main><div class="card">Your account is not active. Ask the admin to enable it.<button onclick="logout()">Logout</button></div></main>';return;}
+  S.prof=p;shell();subscribe();go(canWrite()?'collect':'dash');
+}
+function loginView(){
+  $('#app').innerHTML=`<main><div class="card"><h2>Ganpati Donation Book</h2>
+  <div class="row"><input id="em" type="email" placeholder="Email"></div>
+  <div class="row"><input id="pw" type="password" placeholder="Password"></div>
+  <button onclick="login()">Log in</button></div></main>`;
+}
+async function login(){
+  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  if(error)return alert(error.message);boot();
+}
+async function logout(){await sb.auth.signOut();location.reload();}
+
+function shell(){
+  const T=[...(canWrite()?[['collect','Collect']]:[]),['list','Donations'],['dash','Dashboard'],...(S.prof.role==='admin'?[['admin','Admin']]:[])];
+  $('#app').innerHTML=`<header><b>Ganpati Donation Book</b><span><i id="lv" class="dot" title="Live"></i>${esc(S.prof.name)} (${S.prof.role}) <button onclick="logout()">Log out</button></span></header>
+  <nav>${T.map(([k,l])=>`<button id="t_${k}" onclick="go('${k}')">${l}</button>`).join('')}</nav><main id="main"></main><div id="modal"></div>`;
+}
+function go(t){
+  S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.id==='t_'+t));
+  ({collect:viewCollect,list:viewList,dash:viewDash,admin:viewAdmin})[t]();
+}
+
+/* ---------- live sync ---------- */
+function subscribe(){
+  sb.channel('live')
+   .on('postgres_changes',{event:'*',schema:'public',table:'donations'},bump)
+   .on('postgres_changes',{event:'*',schema:'public',table:'units'},bump)
+   .subscribe(s=>{S.live=s==='SUBSCRIBED';const e=$('#lv');if(e)e.className='dot'+(S.live?' on':'');if(S.live)refresh();});
+}
+function bump(){clearTimeout(tm);tm=setTimeout(refresh,700);}
+function refresh(){if(S.tab==='collect')loadUnits();if(S.tab==='dash')loadDash();if(S.tab==='list')loadList();}
+setInterval(()=>{if(S.prof&&!S.live)refresh()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.prof)refresh()});
+
+/* ---------- collect ---------- */
+async function viewCollect(){
+  if(!S.areas.length){const {data}=await sb.from('areas').select('*').eq('active',true).order('name');S.areas=data||[];}
+  $('#main').innerHTML=`<div class="row"><select onchange="S.area=this.value;loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select>
+  <button class="g" style="flex:0 0 auto;width:auto" onclick="addUnit()">Add unit</button></div>
+  <div class="row"><input placeholder="Search unit or name" value="${esc(S.q)}" oninput="S.q=this.value;drawUnits()">
+  <select onchange="S.f=this.value;drawUnits()">${['all','pending','paid','denied'].map(f=>`<option ${f===S.f?'selected':''}>${f}</option>`).join('')}</select></div><div id="ul"></div>`;
+  loadUnits();
+}
+async function loadUnits(){
+  if(!S.area){S.units=[];return drawUnits();}
+  const {data,error}=await sb.from('units').select('*').eq('area_id',S.area).eq('active',true).range(0,4999);
+  if(error)return alert(error.message);
+  S.units=data.sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true}));drawUnits();
+}
+function drawUnits(){
+  const el=$('#ul');if(!el)return;const q=S.q.toLowerCase();
+  const c=k=>S.units.filter(x=>x.status===k).length;
+  const u=S.units.filter(x=>(S.f==='all'||x.status===S.f)&&(x.label+' '+(x.owner_name||'')).toLowerCase().includes(q));
+  el.innerHTML=S.area?`<small>Paid ${c('paid')}, pending ${c('pending')}, denied ${c('denied')}</small>`+
+   u.map(x=>`<div class="card u" onclick="openUnit('${x.id}')"><span><b>${esc(x.label)}</b> ${esc(x.owner_name||'')}${x.review?' (new)':''}</span><span class="chip ${x.status}">${x.status}</span></div>`).join(''):'<p>Select an area to see its units.</p>';
+}
+async function openUnit(id){
+  const u=S.units.find(x=>x.id===id);M={unit:u,key:crypto.randomUUID()};
+  const {data}=await sb.from('donations').select('receipt_no,amount,donated_on,mode,profiles(name)').eq('unit_id',id).eq('status','active').order('receipt_no',{ascending:false});
+  const adm=S.prof.role==='admin';
+  modal(`<h3>${esc(areaName())}: ${esc(u.label)} <span class="chip ${u.status}">${u.status}</span></h3>
+  ${u.status==='denied'?`<small>Reason: ${esc(u.denied_reason)}</small>`:''}
+  ${(data||[]).length?`<div class="card pending">Already donated:${data.map(d=>`<br>#${d.receipt_no} ${inr(d.amount)} ${d.mode}, ${d.donated_on}, ${esc(one(d.profiles)?.name)}`).join('')}</div>`:''}
+  <div class="row"><input id="am" type="number" inputmode="decimal" min="1" placeholder="Amount (₹)"></div>
+  <div class="row"><select id="md"><option>cash</option><option>upi</option><option>cheque</option><option>other</option></select>${adm?`<input id="dt" type="date" value="${today()}">`:''}</div>
+  <div class="row"><input id="dn" placeholder="Donor name (optional)" value="${esc(u.owner_name||'')}"></div>
+  <div class="row"><input id="ph" type="tel" placeholder="Mobile for WhatsApp receipt (optional)"></div>
+  <div class="row"><button id="sv" onclick="saveDon()">Save donation</button><button class="g" onclick="closeM()">Close</button></div>
+  ${u.status==='paid'?'':`<div class="row"><button class="g" onclick="deny(${u.status!=='denied'})">${u.status==='denied'?'Remove denied':'Mark denied'}</button></div>`}`);
+}
+async function saveDon(){
+  const b=$('#sv');if(b.disabled)return;const amt=+$('#am').value;
+  if(!(amt>0))return alert('Enter the amount');
+  b.disabled=true;b.textContent='Saving...';
+  const ph=$('#ph').value;
+  const {data,error}=await sb.rpc('add_donation',{p_unit:M.unit.id,p_amount:amt,p_mode:$('#md').value,p_donor:$('#dn').value,p_phone:ph,p_key:M.key,p_date:$('#dt')?.value||null});
+  if(error){b.disabled=false;b.textContent='Save donation';return alert(error.message);}
+  modal(`<h3>Receipt #${data.receipt_no} saved</h3><p>${esc(areaName())}: ${esc(M.unit.label)}<br><b>${inr(data.amount)}</b>, ${data.mode}, ${data.donated_on}</p>
+  <div class="row"><a href="${wa(data,ph,areaName()+': '+M.unit.label)}" target="_blank" rel="noopener"><button>Send on WhatsApp</button></a><button class="g" onclick="closeM()">Done</button></div>`);
+  loadUnits();
+}
+async function deny(on){
+  let r=null;if(on){r=prompt('Reason for denial (optional)');if(r===null)return;}
+  const {error}=await sb.rpc('set_unit_denied',{p_unit:M.unit.id,p_deny:on,p_reason:r});
+  if(error)return alert(error.message);closeM();loadUnits();
+}
+async function addUnit(){
+  if(!S.area)return alert('Select an area first');
+  const l=prompt('New unit number or name');if(!l)return;
+  const o=prompt('Owner or occupant name (optional)')||'';
+  const {error}=await sb.rpc('add_unit',{p_area:S.area,p_label:l.trim(),p_owner:o.trim()});
+  if(error)return alert(error.message);loadUnits();
+}
+
+/* ---------- donations list ---------- */
+const dateBar=fn=>`<div class="row"><input type="date" value="${S.from}" onchange="S.from=this.value;${fn}()"><input type="date" value="${S.to}" onchange="S.to=this.value;${fn}()"></div>`;
+function viewList(){$('#main').innerHTML=dateBar('loadList')+'<div id="ls"></div><button class="g" onclick="csv()">Export CSV</button>';loadList();}
+async function loadList(){
+  let q=sb.from('donations').select('*,units(label,areas(name)),profiles(name),donor_contacts(phone)').gte('donated_on',S.from).lte('donated_on',S.to).order('receipt_no',{ascending:false}).range(0,4999);
+  if(S.prof.role==='collector')q=q.eq('collector_id',S.uid);
+  const {data,error}=await q;if(error)return alert(error.message);
+  S.rows=data;const el=$('#ls');if(!el)return;const a=data.filter(r=>r.status==='active');
+  el.innerHTML=`<p><b>${a.length}</b> donations, <b>${inr(a.reduce((s,r)=>s+ +r.amount,0))}</b></p>`+data.slice(0,300).map(r=>{
+    const p=one(r.donor_contacts)?.phone,un=one(r.units),nm=(one(un?.areas)?.name||'')+': '+(un?.label||'');
+    const mine=S.prof.role==='admin'||(r.collector_id===S.uid&&r.donated_on===today());
+    return `<div class="card" ${r.status==='cancelled'?'style="opacity:.55"':''}><b>#${r.receipt_no}</b> ${inr(r.amount)}, ${r.mode}<br>${esc(nm)}, ${r.donated_on}<br><small>${esc(one(r.profiles)?.name)} ${esc(r.donor_name||'')}</small>
+    ${r.status==='active'?`<div class="row">${p?`<a href="${wa(r,p,nm)}" target="_blank" rel="noopener"><button class="g">WhatsApp</button></a>`:''}${mine&&canWrite()?`<button class="r" onclick="cancelD('${r.id}')">Cancel</button>`:''}</div>`:`<br><small>Cancelled: ${esc(r.cancel_reason||'')}</small>`}</div>`;}).join('');
+}
+async function cancelD(id){
+  const r=prompt('Reason for cancelling');if(!r)return;
+  const {error}=await sb.rpc('cancel_donation',{p_id:id,p_reason:r});if(error)alert(error.message);loadList();
+}
+function csv(){
+  const L=[['Receipt','Date','Area','Unit','Amount','Mode','Collector','Donor','Phone','Status'],...S.rows.map(r=>{const un=one(r.units);
+   return [r.receipt_no,r.donated_on,one(un?.areas)?.name,un?.label,r.amount,r.mode,one(r.profiles)?.name,r.donor_name,one(r.donor_contacts)?.phone,r.status];})];
+  const t=L.map(a=>a.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=`donations_${S.from}_${S.to}.csv`;a.click();
+}
+
+/* ---------- dashboard ---------- */
+function viewDash(){$('#main').innerHTML=dateBar('loadDash')+'<div id="ds"></div>';loadDash();}
+async function loadDash(){
+  const {data:d,error}=await sb.rpc('dash',{p_from:S.from,p_to:S.to});
+  if(error)return alert(error.message);const el=$('#ds');if(!el)return;
+  const tb=(t,a)=>`<div class="card"><b>${t}</b><table>${(a||[]).map(x=>`<tr><td>${esc(x.k)}</td><td>${x.n}</td><td>${inr(x.amt)}</td></tr>`).join('')||'<tr><td>No donations in this range</td></tr>'}</table></div>`;
+  el.innerHTML=`<div class="kpi"><div class="card">Collected<b>${inr(d.total)}</b></div><div class="card">Donations<b>${d.count}</b></div><div class="card">Paid units<b>${d.paid}</b></div><div class="card">Pending units<b>${d.pending}</b></div><div class="card">Denied units<b>${d.denied}</b></div></div>
+  ${tb('By collector',d.by_collector)}${tb('By area',d.by_area)}${tb('By payment mode',d.by_mode)}${tb('By day',d.by_day)}`;
+}
+
+/* ---------- admin ---------- */
+async function viewAdmin(){
+  const [{data:us},{data:rv},{data:ar}]=await Promise.all([
+    sb.from('profiles').select('*').order('name'),
+    sb.from('units').select('id,label,owner_name,areas(name)').eq('review',true).limit(100),
+    sb.from('areas').select('*').order('name')]);
+  S.areas=(ar||[]).filter(a=>a.active);
+  $('#main').innerHTML=`<div class="card"><b>Add area</b><div class="row"><input id="an" placeholder="Area name"><select id="at"><option>building</option><option>slum</option><option>shop</option></select></div><button onclick="addArea()">Add area</button></div>
+  <div class="card"><b>Add units in bulk</b><div class="row"><select id="ba">${S.areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+  <div class="row"><textarea id="bu" rows="4" placeholder="One per line. Ranges work: 101-110 or Room 1-20"></textarea></div><button onclick="bulk()">Add units</button></div>
+  ${(rv||[]).length?`<div class="card"><b>Units added by collectors</b>${rv.map(x=>`<div class="row"><span>${esc(one(x.areas)?.name)}: ${esc(x.label)} ${esc(x.owner_name||'')}</span><button class="g" onclick="approve('${x.id}')">Approve</button></div>`).join('')}</div>`:''}
+  <div class="card"><b>Users</b><br><small>Create logins in Supabase (Authentication, Users), then set the role here. Tap a name to rename.</small>
+  ${(us||[]).map(p=>`<div class="row"><span onclick="ren('${p.id}')" style="cursor:pointer">${esc(p.name)}</span>
+  <select onchange="upd('${p.id}',{role:this.value})">${['admin','collector','viewer'].map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>
+  <select onchange="upd('${p.id}',{active:this.value==='1'})"><option value="1" ${p.active?'selected':''}>active</option><option value="0" ${p.active?'':'selected'}>disabled</option></select></div>`).join('')}</div>`;
+}
+async function addArea(){
+  const n=$('#an').value.trim();if(!n)return;
+  const {error}=await sb.from('areas').insert({name:n,type:$('#at').value});if(error)return alert(error.message);viewAdmin();
+}
+async function bulk(){
+  const area=$('#ba').value,out=[];
+  for(const l of $('#bu').value.split('\n').map(s=>s.trim()).filter(Boolean)){
+    const m=l.match(/^(\D*?)(\d+)\s*-\s*(\d+)$/);
+    if(m&&+m[3]>=+m[2]&&+m[3]-+m[2]<2000){for(let i=+m[2];i<=+m[3];i++)out.push(m[1]+i);}else out.push(l);
+  }
+  if(!area||!out.length)return;
+  const {error}=await sb.from('units').upsert(out.map(label=>({area_id:area,label})),{onConflict:'area_id,label',ignoreDuplicates:true});
+  if(error)return alert(error.message);alert(out.length+' units processed');$('#bu').value='';
+}
+async function approve(id){await sb.from('units').update({review:false}).eq('id',id);viewAdmin();}
+async function upd(id,v){const {error}=await sb.from('profiles').update(v).eq('id',id);if(error)alert(error.message);}
+async function ren(id){const n=prompt('Name');if(n){await sb.from('profiles').update({name:n}).eq('id',id);viewAdmin();}}
+
+boot();
+</script></body></html>

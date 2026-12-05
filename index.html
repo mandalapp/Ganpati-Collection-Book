@@ -23,7 +23,7 @@ button.g{background:var(--line);color:var(--ink)}button.r{background:#b3261e;col
 :focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .row{display:flex;gap:8px;margin:8px 0;align-items:center}.row>*{flex:1;min-width:0}.row>.f0{flex:0 0 auto;width:auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-.mut{color:var(--mut)}.warn{background:var(--wnbg);color:var(--wn)}
+.mut{color:var(--mut)}.row:empty{display:none}.warn{background:var(--wnbg);color:var(--wn)}
 .sticky{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0 4px;padding-top:calc(6px + env(safe-area-inset-top))}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0}
 .tabs button{width:auto;min-height:38px;padding:6px 14px;border-radius:99px;background:var(--line);color:var(--ink);font-weight:500;white-space:nowrap}
@@ -55,20 +55,22 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
 const one=x=>Array.isArray(x)?x[0]:x;
-const fresh=()=>({tab:'',areas:[],units:[],area:'',q:'',f:'all',from:today(),to:today(),live:false,rows:[]});
+const fresh=()=>({tab:'',areas:[],units:[],area:'',q:'',f:'all',fb:'',fw:'',ff:'',from:today(),to:today(),live:false,rows:[]});
 let S=fresh(),M={},tm;
 const canWrite=()=>['admin','collector'].includes(S.prof?.role);
 const areaName=()=>S.areas.find(a=>a.id===S.area)?.name||'';
 const modal=h=>{$('#modal').innerHTML='<div>'+h+'</div>';$('#modal').classList.add('on')};
 const closeM=()=>$('#modal').classList.remove('on');
 let tt;function toast(m){const e=$('#toast');if(!e)return alert(m);e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
-const fld=f=>f.o?`<select id="a_${f.id}">${f.o.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="a_${f.id}" type="${f.t||'text'}" placeholder="${esc(f.p||'')}" value="${esc(f.v||'')}" autocomplete="off">`;
+const fld=f=>`<div style="flex:1;min-width:0"><small class="mut">${esc(f.p||'')}</small>`+(f.o?`<select id="a_${f.id}">${f.o.map(o=>`<option ${o===f.v?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="a_${f.id}" type="${f.t||'text'}" placeholder="${esc(f.p||'')}" value="${esc(f.v||'')}" autocomplete="off">`)+'</div>';
 const ask=(title,fields,ok='Save')=>new Promise(res=>{
-  modal(`<h3>${esc(title)}</h3>${fields.map(f=>`<div class="row">${fld(f)}</div>`).join('')}<div class="row"><button id="ok">${ok}</button><button class="g" id="no">Cancel</button></div>`);
-  $('#ok').onclick=()=>{const o={};fields.forEach(f=>o[f.id]=$('#a_'+f.id).value.trim());closeM();res(o)};
+  const fl=fields.flat();
+  modal(`<h3>${esc(title)}</h3>${fields.map(r=>`<div class="row">${[].concat(r).map(fld).join('')}</div>`).join('')}<div class="row"><button id="ok">${ok}</button><button class="g" id="no">Cancel</button></div>`);
+  $('#ok').onclick=()=>{const o={};fl.forEach(f=>o[f.id]=$('#a_'+f.id).value.trim());closeM();res(o)};
   $('#no').onclick=()=>{closeM();res(null)};
-  $('#a_'+fields[0].id).focus();
+  $('#a_'+fl[0].id).focus();
 });
+const sure=(t,ok='Delete')=>new Promise(res=>{modal(`<h3>${esc(t)}</h3><div class="row"><button class="r" id="ok">${ok}</button><button class="g" id="no">Cancel</button></div>`);$('#ok').onclick=()=>{closeM();res(true)};$('#no').onclick=()=>{closeM();res(false)};});
 function wa(d,phone,where){
   const t=`Ganpati Donation Receipt\nReceipt No: ${d.receipt_no}\nDate: ${d.donated_on}\n${where}\nAmount: ${inr(d.amount)} (${d.mode})\nThank you. Ganpati Bappa Morya!`;
   const p=(phone||'').replace(/\D/g,'').slice(-10);
@@ -124,41 +126,58 @@ setInterval(()=>{if(S.prof&&!S.live)refresh()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.prof)refresh()});
 
 /* ---------- collect ---------- */
+const nat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
+const uname=x=>[x.building_no&&'Bldg '+x.building_no,x.wing&&'Wing '+x.wing,x.floor&&'Floor '+x.floor].filter(Boolean).join(' · ');
+const dupMsg=e=>e.code==='23505'?'This building, wing and room number already exists in this area':e.message;
+const FL={fb:'buildings',fw:'wings',ff:'floors'};
 async function viewCollect(){
   if(!S.areas.length){const {data}=await sb.from('areas').select('*').eq('active',true).order('name');S.areas=data||[];}
-  $('#main').innerHTML=`<div class="sticky"><div class="row" style="margin-top:0"><select onchange="S.area=this.value;loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select><button class="f0 a" onclick="addUnit()">+ Unit</button></div>
-  <input type="search" placeholder="Search unit or name" value="${esc(S.q)}" oninput="S.q=this.value;drawUnits()">
+  $('#main').innerHTML=`<div class="sticky"><div class="row" style="margin-top:0"><select onchange="S.area=this.value;S.fb=S.fw=S.ff='';loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select><button class="f0 a" onclick="addUnit()">+ Unit</button></div>
+  <input type="search" placeholder="Search room, name, wing, building" value="${esc(S.q)}" oninput="S.q=this.value;drawUnits()">
+  <div id="df" class="row"></div>
   <div class="tabs" style="margin-top:6px">${['all','pending','paid','denied'].map(f=>`<button class="${f===S.f?'on':''}" onclick="S.f='${f}';viewCollect()">${f}</button>`).join('')}</div></div><div id="ul"></div>`;
   loadUnits();
 }
 async function loadUnits(){
-  if(!S.area){S.units=[];return drawUnits();}
+  if(!S.area){S.units=[];drawFilters();return drawUnits();}
   const {data,error}=await sb.from('units').select('*').eq('area_id',S.area).eq('active',true).range(0,4999);
   if(error)return toast(error.message);
-  S.units=data.sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true}));drawUnits();
+  S.units=data.sort((a,b)=>nat(a.building_no,b.building_no)||nat(a.wing,b.wing)||nat(a.floor,b.floor)||nat(a.label,b.label));
+  drawFilters();drawUnits();
 }
+function drawFilters(){
+  const el=$('#df');if(!el)return;
+  const opt=(k,t)=>{const v=[...new Set(S.units.map(x=>x[k]).filter(Boolean))].sort(nat);
+    return v.length?`<select onchange="S.${t}=this.value;drawUnits()"><option value="">All ${FL[t]}</option>${v.map(x=>`<option ${x===S[t]?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''};
+  el.innerHTML=opt('building_no','fb')+opt('wing','fw')+opt('floor','ff');
+}
+function clearF(){S.q='';S.f='all';S.fb=S.fw=S.ff='';viewCollect();}
 function drawUnits(){
   const el=$('#ul');if(!el)return;
   if(!S.area){el.innerHTML=`<p class="mut">${S.areas.length?'Select an area to see its units.':'No areas yet. An admin can add them in the Admin tab.'}</p>`;return;}
-  const n=S.units.length,c=k=>S.units.filter(x=>x.status===k).length,q=S.q.toLowerCase();
-  const u=S.units.filter(x=>(S.f==='all'||x.status===S.f)&&(x.label+' '+(x.owner_name||'')).toLowerCase().includes(q));
+  const base=S.units.filter(x=>(!S.fb||x.building_no===S.fb)&&(!S.fw||x.wing===S.fw)&&(!S.ff||x.floor===S.ff));
+  const n=base.length,c=k=>base.filter(x=>x.status===k).length,q=S.q.toLowerCase();
+  const u=base.filter(x=>(S.f==='all'||x.status===S.f)&&[x.label,x.owner_name,x.building_no,x.wing,x.floor].join(' ').toLowerCase().includes(q));
+  const filt=S.q||S.f!=='all'||S.fb||S.fw||S.ff;
   el.innerHTML=`<div class="card"><div class="row" style="margin:0"><b>${c('paid')} of ${n} paid</b><span class="mut" style="text-align:right">${c('pending')} pending, ${c('denied')} denied</span></div>
-  <div class="bar" style="margin-top:8px"><i style="width:${n?c('paid')/n*100:0}%;background:var(--ok)"></i><i style="width:${n?c('denied')/n*100:0}%;background:var(--no)"></i></div></div>`+
-  (u.map(x=>`<div class="card u ${x.status}" onclick="openUnit('${x.id}')"><div><b>${esc(x.label)}</b>${x.review?' <small class="mut">(new)</small>':''}<div class="mut">${esc(x.owner_name||'')}</div></div><span class="chip ${x.status}">${x.status}</span></div>`).join('')||'<p class="mut">No units match.</p>');
+  <div class="bar" style="margin-top:8px"><i style="width:${n?c('paid')/n*100:0}%;background:var(--ok)"></i><i style="width:${n?c('denied')/n*100:0}%;background:var(--no)"></i></div>
+  <div class="mut" style="margin-top:6px">Showing ${u.length} of ${S.units.length}${filt?' · <span onclick="clearF()" style="text-decoration:underline;cursor:pointer">Clear filters</span>':''}</div></div>`+
+  (u.map(x=>`<div class="card u ${x.status}" onclick="openUnit('${x.id}')"><div><b>${esc(x.label)}</b>${x.review?' <small class="mut">(new)</small>':''}<div class="mut">${esc([uname(x),x.owner_name].filter(Boolean).join(' · '))}</div></div><span class="chip ${x.status}">${x.status}</span></div>`).join('')||'<p class="mut">No units match.</p>');
 }
 async function openUnit(id){
   const u=S.units.find(x=>x.id===id);M={unit:u,key:crypto.randomUUID()};
   const {data}=await sb.from('donations').select('receipt_no,amount,donated_on,mode,profiles(name)').eq('unit_id',id).eq('status','active').order('receipt_no',{ascending:false});
-  modal(`<h3>${esc(areaName())}: ${esc(u.label)} <span class="chip ${u.status}">${u.status}</span></h3>
+  modal(`<h3>${esc(areaName())}: ${esc(u.label)} <span class="chip ${u.status}">${u.status}</span></h3><div class="mut">${esc(uname(u))}</div>
   ${u.status==='denied'?`<p class="mut">Denied: ${esc(u.denied_reason)}</p>`:''}
   ${(data||[]).length?`<div class="card warn">Already donated:${data.map(d=>`<br>#${d.receipt_no} ${inr(d.amount)} ${d.mode}, ${d.donated_on}, ${esc(one(d.profiles)?.name)}`).join('')}</div>`:''}
-  <input id="am" type="number" inputmode="numeric" min="1" placeholder="Amount (₹)" style="font-size:26px;font-weight:700;text-align:center">
+  <input id="am" type="number" inputmode="numeric" min="1" placeholder="Amount (₹)" style="font-size:26px;font-weight:700;text-align:center;margin-top:8px">
   <div class="tabs" style="margin:8px 0">${[51,101,251,501,1001,2101].map(v=>`<button onclick="$('#am').value=${v}">${v}</button>`).join('')}</div>
   <div class="row"><select id="md"><option>cash</option><option>upi</option><option>cheque</option><option>other</option></select>${S.prof.role==='admin'?`<input id="dt" type="date" value="${today()}">`:''}</div>
   <div class="row"><input id="dn" placeholder="Donor name (optional)" value="${esc(u.owner_name||'')}"></div>
   <div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Mobile for WhatsApp receipt (optional)"></div>
   <div class="row"><button id="sv" class="a" onclick="saveDon()">Save donation</button><button class="g" onclick="closeM()">Close</button></div>
-  ${u.status==='paid'?'':`<div class="row"><button class="g" onclick="deny(${u.status!=='denied'})">${u.status==='denied'?'Remove denied':'Mark denied'}</button></div>`}`);
+  ${u.status==='paid'?'':`<div class="row"><button class="g" onclick="deny(${u.status!=='denied'})">${u.status==='denied'?'Remove denied':'Mark denied'}</button></div>`}
+  ${S.prof.role==='admin'?`<div class="row"><button class="g" onclick="editUnit()">Edit unit</button><button class="r" onclick="delUnit()">Delete unit</button></div>`:''}`);
 }
 async function saveDon(){
   const b=$('#sv');if(b.disabled)return;const amt=+$('#am').value;
@@ -177,9 +196,22 @@ async function deny(on){
 }
 async function addUnit(){
   if(!S.area)return toast('Select an area first');
-  const o=await ask('Add unit',[{id:'l',p:'Unit number or name'},{id:'o',p:'Owner or occupant (optional)'}]);if(!o||!o.l)return;
-  const {error}=await sb.rpc('add_unit',{p_area:S.area,p_label:o.l,p_owner:o.o});
-  if(error)return toast(error.message);loadUnits();
+  const o=await ask('Add unit',[[{id:'b',p:'Building no',v:S.fb},{id:'w',p:'Wing',v:S.fw},{id:'f',p:'Floor',v:S.ff}],{id:'l',p:'Room / flat / shop no'},{id:'o',p:'Owner or occupant (optional)'}]);
+  if(!o||!o.l)return;
+  const {error}=await sb.rpc('add_unit',{p_area:S.area,p_label:o.l,p_owner:o.o,p_building:o.b,p_wing:o.w,p_floor:o.f});
+  if(error)return toast(dupMsg(error));loadUnits();
+}
+async function editUnit(){
+  const u=M.unit;
+  const o=await ask('Edit unit',[[{id:'b',p:'Building no',v:u.building_no},{id:'w',p:'Wing',v:u.wing},{id:'f',p:'Floor',v:u.floor}],{id:'l',p:'Room / flat / shop no',v:u.label},{id:'o',p:'Owner or occupant',v:u.owner_name}]);
+  if(!o)return;if(!o.l)return toast('Room number is required');
+  const {error}=await sb.from('units').update({building_no:o.b,wing:o.w,floor:o.f,label:o.l,owner_name:o.o||null}).eq('id',u.id);
+  if(error)return toast(dupMsg(error));toast('Unit updated');loadUnits();
+}
+async function delUnit(){
+  if(!await sure('Delete unit '+M.unit.label+'?'))return;
+  const {error}=await sb.rpc('delete_unit',{p_id:M.unit.id});
+  if(error)return toast(error.message);toast('Unit deleted');loadUnits();
 }
 
 /* ---------- date range ---------- */
@@ -233,9 +265,9 @@ async function callAdmin(body){
 async function viewAdmin(){
   const [{data:us},{data:rv},{data:ar}]=await Promise.all([
     sb.from('profiles').select('*').order('name'),
-    sb.from('units').select('id,label,owner_name,areas(name)').eq('review',true).limit(100),
+    sb.from('units').select('id,label,owner_name,building_no,wing,areas(name)').eq('review',true).limit(100),
     sb.from('areas').select('*').order('name')]);
-  S.areas=(ar||[]).filter(a=>a.active);
+  S.allAreas=ar||[];S.areas=S.allAreas.filter(a=>a.active);
   $('#main').innerHTML=`<div class="card"><h3>Create user</h3>
   <div class="row"><input id="un" placeholder="Full name"></div><div class="row"><input id="ue" type="email" placeholder="Email (used to log in)" autocomplete="off"></div>
   <div class="row"><input id="up" type="text" placeholder="Password (min 8 characters)" autocomplete="off"><select id="ur"><option>collector</option><option>viewer</option><option>admin</option></select></div>
@@ -243,10 +275,14 @@ async function viewAdmin(){
   <div class="card"><h3>Users</h3>${(us||[]).map(p=>`<div class="card" style="margin:8px 0"><div class="row" style="margin-top:0"><b onclick="ren('${p.id}')" style="cursor:pointer">${esc(p.name)}</b><button class="g f0" onclick="resetPw('${p.id}')">Reset password</button></div>
   <div class="row"><select onchange="upd('${p.id}',{role:this.value})">${['admin','collector','viewer'].map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}</select>
   <select ${p.id===S.uid?'disabled':''} onchange="upd('${p.id}',{active:this.value==='1'})"><option value="1" ${p.active?'selected':''}>active</option><option value="0" ${p.active?'':'selected'}>disabled</option></select></div></div>`).join('')}<small class="mut">Tap a name to rename.</small></div>
-  <div class="card"><h3>Add area</h3><div class="row"><input id="an" placeholder="Area name"><select id="at"><option>building</option><option>slum</option><option>shop</option></select></div><button onclick="addArea()">Add area</button></div>
+  <div class="card"><h3>Areas</h3>${S.allAreas.map(a=>`<div class="row"><span><b>${esc(a.name)}</b> <small class="mut">${a.type}${a.active?'':', hidden'}</small></span><button class="g f0" onclick="editArea('${a.id}')">Edit</button><button class="r f0" onclick="delArea('${a.id}')">Delete</button></div>`).join('')||'<p class="mut">No areas yet</p>'}
+  <div class="row"><input id="an" placeholder="New area name"><select id="at"><option>building</option><option>slum</option><option>shop</option></select></div><button onclick="addArea()">Add area</button>
+  <small class="mut">An area that has collections cannot be deleted, only edited or hidden.</small></div>
   <div class="card"><h3>Add units in bulk</h3><div class="row"><select id="ba">${S.areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
-  <div class="row"><textarea id="bu" rows="4" placeholder="One per line. Ranges work: 101-110 or Room 1-20"></textarea></div><button onclick="bulk()">Add units</button></div>
-  ${(rv||[]).length?`<div class="card"><h3>Units added by collectors</h3>${rv.map(x=>`<div class="row"><span>${esc(one(x.areas)?.name)}: ${esc(x.label)} ${esc(x.owner_name||'')}</span><button class="g f0" onclick="approve('${x.id}')">Approve</button></div>`).join('')}</div>`:''}`;
+  <div class="row"><input id="bb" placeholder="Building no (optional)"><input id="bw" placeholder="Wing (optional)"></div>
+  <div class="row"><input id="bf" placeholder="Floor (optional)"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bx" style="width:22px;min-height:22px;flex:0 0 22px">Floor from room no (101 = floor 1)</label></div>
+  <div class="row"><textarea id="bu" rows="4" placeholder="Room numbers, one per line or separated by commas. Ranges work: 101-110 or Room 1-20"></textarea></div><button onclick="bulk()">Add units</button></div>
+  ${(rv||[]).length?`<div class="card"><h3>Units added by collectors</h3>${rv.map(x=>`<div class="row"><span>${esc(one(x.areas)?.name)}: ${esc([x.building_no&&'Bldg '+x.building_no,x.wing&&'Wing '+x.wing,x.label].filter(Boolean).join(' · '))} ${esc(x.owner_name||'')}</span><button class="g f0" onclick="approve('${x.id}')">Approve</button></div>`).join('')}</div>`:''}`;
 }
 async function newUser(){
   const o={action:'create',name:$('#un').value.trim(),email:$('#ue').value.trim(),password:$('#up').value,role:$('#ur').value};
@@ -261,16 +297,33 @@ async function resetPw(id){
 }
 async function addArea(){
   const n=$('#an').value.trim();if(!n)return;
-  const {error}=await sb.from('areas').insert({name:n,type:$('#at').value});if(error)return toast(error.message);viewAdmin();
+  const {error}=await sb.from('areas').insert({name:n,type:$('#at').value});
+  if(error)return toast(error.code==='23505'?'An area with this name already exists':error.message);S.areas=[];viewAdmin();
+}
+async function editArea(id){
+  const a=S.allAreas.find(x=>x.id===id);
+  const o=await ask('Edit area',[{id:'n',p:'Area name',v:a.name},[{id:'t',p:'Type',o:['building','slum','shop'],v:a.type},{id:'s',p:'Status',o:['active','hidden'],v:a.active?'active':'hidden'}]]);
+  if(!o||!o.n)return;
+  const {error}=await sb.from('areas').update({name:o.n,type:o.t,active:o.s==='active'}).eq('id',id);
+  if(error)return toast(error.code==='23505'?'An area with this name already exists':error.message);
+  toast('Area updated');S.areas=[];viewAdmin();
+}
+async function delArea(id){
+  const a=S.allAreas.find(x=>x.id===id);
+  if(!await sure('Delete area '+a.name+'? Its units will be deleted too.'))return;
+  const {error}=await sb.rpc('delete_area',{p_id:id});
+  if(error)return toast(error.message);
+  if(S.area===id)S.area='';toast('Area deleted');S.areas=[];viewAdmin();
 }
 async function bulk(){
-  const area=$('#ba').value,out=[];
-  for(const l of $('#bu').value.split('\n').map(s=>s.trim()).filter(Boolean)){
+  const area=$('#ba').value,b=$('#bb').value.trim(),w=$('#bw').value.trim(),f=$('#bf').value.trim(),ax=$('#bx').checked,out=[];
+  for(const l of $('#bu').value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean)){
     const m=l.match(/^(\D*?)(\d+)\s*-\s*(\d+)$/);
     if(m&&+m[3]>=+m[2]&&+m[3]-+m[2]<2000){for(let i=+m[2];i<=+m[3];i++)out.push(m[1]+i);}else out.push(l);
   }
-  if(!area||!out.length)return;
-  const {error}=await sb.from('units').upsert(out.map(label=>({area_id:area,label})),{onConflict:'area_id,label',ignoreDuplicates:true});
+  if(!area||!out.length)return toast('Select an area and enter room numbers');
+  const rows=out.map(label=>{const d=label.match(/(\d{3,})$/);return {area_id:area,building_no:b,wing:w,label,floor:f||(ax&&d?String(Math.floor(+d[1]/100)):'')};});
+  const {error}=await sb.from('units').upsert(rows,{onConflict:'area_id,building_no,wing,label',ignoreDuplicates:true});
   if(error)return toast(error.message);toast(out.length+' units processed');$('#bu').value='';
 }
 async function approve(id){await sb.from('units').update({review:false}).eq('id',id);viewAdmin();}

@@ -163,7 +163,7 @@ const dupMsg=e=>e.code==='23505'?'This building, wing and room number already ex
 const FL={fb:'buildings',fw:'wings',ff:'floors'};
 async function viewCollect(){
   if(!S.areas.length){const {data}=await sb.from('areas').select('*').eq('active',true).order('name');S.areas=data||[];}
-  $('#main').innerHTML=`<div class="sticky"><div class="row" style="margin-top:0"><select onchange="S.area=this.value;S.fb=S.fw=S.ff='';loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select><button class="f0 a" onclick="addUnit()">+ Unit</button></div>
+  $('#main').innerHTML=`<div class="sticky"><div class="row" style="margin-top:0"><select onchange="S.area=this.value;S.fb=S.fw=S.ff='';loadUnits()"><option value="">Select area</option>${S.areas.map(a=>`<option value="${a.id}" ${a.id===S.area?'selected':''}>${esc(a.name)} (${a.type})</option>`).join('')}</select></div>
   <input type="search" placeholder="Search room, name, wing, building" value="${esc(S.q)}" oninput="S.q=this.value;drawUnits()">
   <div id="df" class="row"></div>
   <div class="tabs" style="margin-top:6px">${['all','pending','paid','denied'].map(f=>`<button class="${f===S.f?'on':''}" onclick="S.f='${f}';viewCollect()">${f}</button>`).join('')}</div></div><div id="ul"></div>`;
@@ -224,13 +224,6 @@ async function deny(on){
   let r='';if(on){const o=await ask('Mark as denied',[{id:'r',p:'Reason (optional)'}],'Mark denied');if(!o)return;r=o.r;}
   const {error}=await sb.rpc('set_unit_denied',{p_unit:M.unit.id,p_deny:on,p_reason:r});
   if(error)return toast(error.message);loadUnits();
-}
-async function addUnit(){
-  if(!S.area)return toast('Select an area first');
-  const o=await ask('Add unit',[[{id:'b',p:'Building name',v:S.fb},{id:'w',p:'Wing',v:S.fw},{id:'f',p:'Floor',v:S.ff}],{id:'l',p:'Room / flat / shop no'},{id:'o',p:'Owner or occupant (optional)'}]);
-  if(!o||!o.l)return;
-  const {error}=await sb.rpc('add_unit',{p_area:S.area,p_label:o.l,p_owner:o.o,p_building:o.b,p_wing:o.w,p_floor:o.f});
-  if(error)return toast(dupMsg(error));loadUnits();
 }
 async function editUnit(){
   const u=M.unit;
@@ -312,17 +305,7 @@ async function viewAdmin(){
   <div class="row"><select id="caa" onchange="renderAF()"><option value="">New area</option>${S.allAreas.map(a=>`<option value="${a.id}">Add to: ${esc(a.name)} (${a.type})</option>`).join('')}</select></div>
   <div id="afw"></div><div id="af"></div><button onclick="createArea()">Create</button>
   <small class="mut">An area that has collections cannot be deleted, only edited or hidden.</small></div>
-  <div class="card"><h3>Add units in bulk</h3><div class="row"><select id="ba">${S.areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
-  <div class="row"><input id="bb" placeholder="Building name (optional)"><input id="bw" placeholder="Wing (optional)"></div>
-  <div class="row"><input id="bf" placeholder="Floor (optional)"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bx" style="width:22px;min-height:22px;flex:0 0 22px">Floor from room no (101 = floor 1)</label></div>
-  <div class="row"><textarea id="bu" rows="4" placeholder="Room numbers, one per line or separated by commas. Ranges work: 101-110 or Room 1-20"></textarea></div><button onclick="bulk()">Add units</button>
-  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-  <h3>Or add flats per floor</h3><small class="mut">Uses the area, building and wing selected above. Floor 1 with 4 flats gives 101, 102, 103, 104.</small>
-  <div class="row"><div><small class="mut">From floor</small><input id="pf1" type="number" inputmode="numeric" min="0" value="1"></div><div><small class="mut">To floor</small><input id="pf2" type="number" inputmode="numeric" min="0" placeholder="e.g. 10"></div></div>
-  <div class="row"><div><small class="mut">Flats per floor</small><input id="pfn" type="number" inputmode="numeric" min="1" placeholder="e.g. 4"></div><div><small class="mut">First flat no on each floor</small><input id="pfs" type="number" inputmode="numeric" min="0" value="1"></div></div>
-  <div id="pfp" class="mut"></div>
-  <button onclick="bulkFloors()">Add flats for all floors</button></div>
-  ${(rv||[]).length?`<div class="card"><h3>Units added by collectors</h3>${rv.map(x=>`<div class="row"><span>${esc(one(x.areas)?.name)}: ${esc([x.building_no&&'Bldg '+x.building_no,x.wing&&'Wing '+x.wing,x.label].filter(Boolean).join(' · '))} ${esc(x.owner_name||'')}</span><button class="g f0" onclick="approve('${x.id}')">Approve</button></div>`).join('')}</div>`:''}`;renderAF();
+    ${(rv||[]).length?`<div class="card"><h3>Units added by collectors</h3>${rv.map(x=>`<div class="row"><span>${esc(one(x.areas)?.name)}: ${esc([x.building_no&&'Bldg '+x.building_no,x.wing&&'Wing '+x.wing,x.label].filter(Boolean).join(' · '))} ${esc(x.owner_name||'')}</span><button class="g f0" onclick="approve('${x.id}')">Approve</button></div>`).join('')}</div>`:''}`;renderAF();
 }
 function renderAF(){
   const id=$('#caa').value,ex=S.allAreas.find(a=>a.id===id),t=ex?ex.type:($('#at')?.value||'building');
@@ -380,33 +363,6 @@ async function delArea(id){
   const {error}=await sb.rpc('delete_area',{p_id:id});
   if(error)return toast(error.message);
   if(S.area===id)S.area='';toast('Area deleted');S.areas=[];viewAdmin();
-}
-async function bulk(){
-  const area=$('#ba').value,b=$('#bb').value.trim(),w=$('#bw').value.trim(),f=$('#bf').value.trim(),ax=$('#bx').checked,out=[];
-  for(const l of $('#bu').value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean)){
-    const m=l.match(/^(\D*?)(\d+)\s*-\s*(\d+)$/);
-    if(m&&+m[3]>=+m[2]&&+m[3]-+m[2]<2000){for(let i=+m[2];i<=+m[3];i++)out.push(m[1]+i);}else out.push(l);
-  }
-  if(!area||!out.length)return toast('Select an area and enter room numbers');
-  const rows=out.map(label=>{const d=label.match(/(\d{3,})$/);return {area_id:area,building_no:b,wing:w,label,floor:f||(ax&&d?String(Math.floor(+d[1]/100)):'')};});
-  const {error}=await sb.from('units').upsert(rows,{onConflict:'area_id,building_no,wing,label',ignoreDuplicates:true});
-  if(error)return toast(error.message);toast(out.length+' units processed');$('#bu').value='';
-}
-async function bulkFloors(){
-  const area=$('#ba').value,b=$('#bb').value.trim(),w=$('#bw').value.trim();
-  const f1=parseInt($('#pf1').value),f2=parseInt($('#pf2').value),n=parseInt($('#pfn').value),s=parseInt($('#pfs').value);
-  if(!area)return toast('Select an area first');
-  if(isNaN(f1)||isNaN(f2)||f2<f1)return toast('Enter a valid floor range');
-  if(!(n>0)||isNaN(s)||s<0)return toast('Enter flats per floor');
-  if((f2-f1+1)*n>5000)return toast('Too many units at once. Maximum 5000');
-  const rows=[];
-  for(let f=f1;f<=f2;f++)for(let i=s;i<s+n;i++){
-    const label=f===0?String(i):String(f*100+i);   // floor 1, flat 1 = 101; ground floor flat 1 = 1
-    rows.push({area_id:area,building_no:b,wing:w,label,floor:String(f)});
-  }
-  if(!await sure(`Add ${rows.length} flats (floors ${f1} to ${f2}, ${n} per floor)?`,'Add'))return;
-  const {error}=await sb.from('units').upsert(rows,{onConflict:'area_id,building_no,wing,label',ignoreDuplicates:true});
-  if(error)return toast(error.message);toast(rows.length+' flats processed');
 }
 async function approve(id){await sb.from('units').update({review:false}).eq('id',id);viewAdmin();}
 async function upd(id,v){const {error}=await sb.from('profiles').update(v).eq('id',id);if(error)toast(error.message);}

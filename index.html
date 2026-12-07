@@ -79,10 +79,17 @@ const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
 const one=x=>Array.isArray(x)?x[0]:x;
 const ADMIN_FN='dynamic-service';   // name of the Edge Function that holds the admin-users code (see Supabase > Edge Functions)
-const LOGO_S='data:image/webp;base64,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',LOGO_G='';
+const LOGO_S=SUPABASE_URL+'/storage/v1/object/public/branding/logo.webp',LOGO_G='';
 const DOM='@ganpati.app';                       // usernames are stored as username@ganpati.app (no real email needed)
 const toEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+DOM};
-const fresh=()=>({tab:'',areas:[],units:[],area:'',q:'',f:'all',fb:'',fw:'',ff:'',fk:'',from:today(),to:today(),live:false,rows:[]});
+/* receipt series + filter helpers */
+let RP='',RPAD=1;
+const rc=n=>RP+String(n).padStart(RPAD,'0');
+async function loadSettings(){try{const {data}=await sb.from('app_settings').select('*');(data||[]).forEach(x=>{if(x.key==='receipt_prefix')RP=x.value;if(x.key==='receipt_pad')RPAD=+x.value||1});}catch(e){}}
+const fsel=(k,ph,o,fn)=>`<select onchange="S.${k}=this.value;${fn}()"><option value="">${ph}</option>${(o||[]).map(([v,t])=>`<option value="${esc(v)}" ${v===S[k]?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+const MODES=['cash','upi','cheque','other'].map(x=>[x,x]);
+async function lookups(){if(S.fa)return;const [{data:a},{data:c}]=await Promise.all([sb.from('areas').select('id,name').order('name'),sb.from('profiles').select('id,name').order('name')]);S.fa=(a||[]).map(x=>[x.id,x.name]);S.fc=(c||[]).map(x=>[x.id,x.name]);}
+const fresh=()=>({tab:'',areas:[],units:[],area:'',q:'',f:'all',fb:'',fw:'',ff:'',fk:'',from:today(),to:today(),live:false,rows:[],la:'',lc:'',lm:'',lst:'',lq:'',da:'',dc:'',dm:''});
 let S=fresh(),M={},tm;
 const canWrite=()=>['admin','collector'].includes(S.prof?.role);
 const areaType=()=>S.areas.find(a=>a.id===S.area)?.type||'';
@@ -100,7 +107,7 @@ const ask=(title,fields,ok='Save')=>new Promise(res=>{
 });
 const sure=(t,ok='Delete')=>new Promise(res=>{modal(`<h3>${esc(t)}</h3><div class="row"><button class="r" id="ok">${ok}</button><button class="g" id="no">Cancel</button></div>`);$('#ok').onclick=()=>{closeM();res(true)};$('#no').onclick=()=>{closeM();res(false)};});
 function wa(d,phone,where){
-  const t=`Ganpati Donation Receipt\nReceipt No: ${d.receipt_no}\nDate: ${d.donated_on}\n${where}\n${d.room_no?"Room no: "+d.room_no+"\n":""}Amount: ${inr(d.amount)} (${d.mode})\nThank you. Ganpati Bappa Morya!`;
+  const t=`Ganpati Donation Receipt\nReceipt No: ${rc(d.receipt_no)}\nDate: ${d.donated_on}\n${where}\n${d.room_no?"Room no: "+d.room_no+"\n":""}Amount: ${inr(d.amount)} (${d.mode})\nThank you. Ganpati Bappa Morya!`;
   const p=(phone||'').replace(/\D/g,'').slice(-10);
   return 'https://wa.me/'+(p.length===10?'91'+p:'')+'?text='+encodeURIComponent(t);
 }
@@ -132,7 +139,7 @@ async function boot(){
   S.uid=user.id;
   const {data:p}=await sb.from('profiles').select('*').eq('id',S.uid).single();
   if(!p||!p.active){$('#app').innerHTML='<main><div class="card"><h3>Account not active</h3><p>Ask the admin to enable your account.</p><button onclick="logout()">Log out</button></div></main>';return;}
-  S.prof=p;lastAct=Date.now();shell();subscribe();go(canWrite()?'collect':'dash');
+  S.prof=p;lastAct=Date.now();await loadSettings();shell();subscribe();go(canWrite()?'collect':'dash');
 }
 function loginView(msg){
   $('#app').innerHTML=`<main class="login"><div class="lgs"><img class="lg" src="${LOGO_S}" alt="Sanskruti Seva Mandal"><img class="lg" src="${LOGO_G}" alt=""></div><h2>Sanskruti Seva Mandal</h2><p class="mut">Ganpati Donation Book</p>
@@ -177,7 +184,7 @@ setInterval(()=>{if(S.prof&&!S.live)refresh()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!S.prof)return;if(Date.now()-lastAct>IDLE)autoOut();else refresh();});
 
 /* ---------- collect ---------- */
-const isShop=x=>/^shop/i.test(x.label)||x.floor==='0';
+const isShop=x=>/^shop/i.test(x.label);
 const nat=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
 const uname=x=>[x.building_no&&'Bldg '+x.building_no,x.wing&&'Wing '+x.wing,x.floor&&(x.floor==='0'?'Ground floor':'Floor '+x.floor)].filter(Boolean).join(' · ');
 const dupMsg=e=>e.code==='23505'?'This building, wing and room number already exists in this area':e.message;
@@ -200,7 +207,7 @@ async function loadUnits(){
 function drawFilters(){
   const el=$('#df');if(!el)return;
   const opt=(k,t)=>{const v=[...new Set(S.units.map(x=>x[k]).filter(Boolean))].sort(nat);
-    return v.length?`<select onchange="S.${t}=this.value;drawUnits()"><option value="">All ${FL[t]}</option>${v.map(x=>`<option value="${esc(x)}" ${x===S[t]?'selected':''}>${t==='ff'?(x==='0'?'Ground (shops)':'Floor '+esc(x)):esc(x)}</option>`).join('')}</select>`:''};
+    return v.length?`<select onchange="S.${t}=this.value;drawUnits()"><option value="">All ${FL[t]}</option>${v.map(x=>`<option value="${esc(x)}" ${x===S[t]?'selected':''}>${t==='ff'?(x==='0'?'Ground floor':'Floor '+esc(x)):esc(x)}</option>`).join('')}</select>`:''};
   const kd=S.units.some(isShop)&&S.units.some(x=>!isShop(x))?`<select onchange="S.fk=this.value;drawUnits()"><option value="">Flats and shops</option><option value="flat" ${S.fk==='flat'?'selected':''}>Flats only</option><option value="shop" ${S.fk==='shop'?'selected':''}>Shops only</option></select>`:'';
   el.innerHTML=opt('building_no','fb')+opt('wing','fw')+opt('floor','ff')+kd;
 }
@@ -222,7 +229,7 @@ async function openUnit(id){
   const {data}=await sb.from('donations').select('receipt_no,amount,donated_on,mode,profiles(name)').eq('unit_id',id).eq('status','active').order('receipt_no',{ascending:false});
   modal(`<h3>${esc(areaName())}: ${esc(u.label)} <span class="chip ${u.status}">${u.status}</span></h3><div class="mut">${esc(uname(u))}</div>
   ${u.status==='denied'?`<p class="mut">Denied: ${esc(u.denied_reason)}</p>`:''}
-  ${(data||[]).length?`<div class="card warn">Already donated:${data.map(d=>`<br>#${d.receipt_no} ${inr(d.amount)} ${d.mode}, ${d.donated_on}, ${esc(one(d.profiles)?.name)}`).join('')}</div>`:''}
+  ${(data||[]).length?`<div class="card warn">Already donated:${data.map(d=>`<br>${esc(rc(d.receipt_no))} ${inr(d.amount)} ${d.mode}, ${d.donated_on}, ${esc(one(d.profiles)?.name)}`).join('')}</div>`:''}
   <input id="am" type="number" inputmode="numeric" min="1" placeholder="Amount (₹)" style="font-size:26px;font-weight:700;text-align:center;margin-top:8px">
   <div class="tabs" style="margin:8px 0">${[51,101,251,501,1001,2101].map(v=>`<button onclick="$('#am').value=${v}">${v}</button>`).join('')}</div>
   <div class="row"><select id="md"><option>cash</option><option>upi</option><option>cheque</option><option>other</option></select>${S.prof.role==='admin'?`<input id="dt" type="date" value="${today()}">`:''}</div>
@@ -238,7 +245,7 @@ async function saveDon(){
   b.disabled=true;b.textContent='Saving...';const ph=$('#ph').value;
   const {data,error}=await sb.rpc('add_donation',{p_unit:M.unit.id,p_amount:amt,p_mode:$('#md').value,p_donor:$('#dn').value,p_phone:ph,p_key:M.key,p_date:$('#dt')?.value||null,...($('#rn')?.value.trim()?{p_room:$('#rn').value.trim()}:{})});
   if(error){b.disabled=false;b.textContent='Save donation';return toast(error.message);}
-  modal(`<h3>Donation saved</h3><div class="rcpt"><div class="mut">Receipt #${data.receipt_no}</div><div style="font-size:32px;font-weight:700;color:var(--pri)">${inr(data.amount)}</div><div>${esc(areaName())}: ${esc(M.unit.label)}</div>${data.room_no?'<div>Room '+esc(data.room_no)+'</div>':''}<div class="mut">${data.mode}, ${data.donated_on}</div></div>
+  modal(`<h3>Donation saved</h3><div class="rcpt"><div class="mut">Receipt ${esc(rc(data.receipt_no))}</div><div style="font-size:32px;font-weight:700;color:var(--pri)">${inr(data.amount)}</div><div>${esc(areaName())}: ${esc(M.unit.label)}</div>${data.room_no?'<div>Room '+esc(data.room_no)+'</div>':''}<div class="mut">${data.mode}, ${data.donated_on}</div></div>
   <div class="row"><a href="${wa(data,ph,areaName()+': '+M.unit.label)}" target="_blank" rel="noopener"><button class="a">Send on WhatsApp</button></a><button class="g" onclick="closeM()">Done</button></div>`);
   loadUnits();
 }
@@ -268,23 +275,41 @@ function setR(k){const t=today(),sh=n=>new Date(Date.parse(t)-n*864e5).toISOStri
   go(S.tab);}
 
 /* ---------- donations list ---------- */
-function viewList(){$('#main').innerHTML=rangeBar('loadList')+'<div id="ls"></div><button class="g" onclick="csv()">Export CSV</button>';loadList();}
+async function viewList(){
+  $('#main').innerHTML=rangeBar('loadList')+'<div id="lf"></div><div id="ls"></div><button class="g" onclick="csv()">Export CSV</button>';
+  await lookups();drawLF();loadList();
+}
+function drawLF(){const el=$('#lf');if(!el)return;
+  el.innerHTML=`<input type="search" placeholder="Search receipt, donor, unit, mobile" value="${esc(S.lq)}" oninput="S.lq=this.value;drawList()"><div class="row" style="flex-wrap:wrap">${fsel('la','All areas',S.fa,'drawList')}${S.prof.role!=='collector'?fsel('lc','All collectors',S.fc,'drawList'):''}${fsel('lm','All modes',MODES,'drawList')}${fsel('lst','Active and cancelled',[['active','Active only'],['cancelled','Cancelled only']],'drawList')}</div>`;}
 async function loadList(){
-  let q=sb.from('donations').select('*,units(label,areas(name)),profiles(name),donor_contacts(phone)').gte('donated_on',S.from).lte('donated_on',S.to).order('receipt_no',{ascending:false}).range(0,4999);
+  let q=sb.from('donations').select('*,units(label,area_id,areas(name)),profiles(name),donor_contacts(phone)').gte('donated_on',S.from).lte('donated_on',S.to).order('receipt_no',{ascending:false}).range(0,4999);
   if(S.prof.role==='collector')q=q.eq('collector_id',S.uid);
   const {data,error}=await q;if(error)return toast(error.message);
-  S.rows=data;const el=$('#ls');if(!el)return;const a=data.filter(r=>r.status==='active');
-  el.innerHTML=`<div class="card"><b>${a.length}</b> donations, <b>${inr(a.reduce((s,r)=>s+ +r.amount,0))}</b>${data.length>300?'<br><small class="mut">Showing the latest 300. Export CSV for all.</small>':''}</div>`+data.slice(0,300).map(r=>{
+  S.rows=data;drawList();
+}
+function listRows(){const q=S.lq.toLowerCase();return S.rows.filter(r=>{const un=one(r.units);
+  return (!S.la||un?.area_id===S.la)&&(!S.lc||r.collector_id===S.lc)&&(!S.lm||r.mode===S.lm)&&(!S.lst||r.status===S.lst)&&
+   (!q||[rc(r.receipt_no),r.receipt_no,r.donor_name,un?.label,one(r.donor_contacts)?.phone,r.room_no].join(' ').toLowerCase().includes(q));});}
+function drawList(){
+  const el=$('#ls');if(!el)return;const rows=listRows(),a=rows.filter(r=>r.status==='active'),isA=S.prof.role==='admin';
+  el.innerHTML=`<div class="card"><b>${a.length}</b> donations, <b>${inr(a.reduce((s,r)=>s+ +r.amount,0))}</b><br><small class="mut">${rows.length} of ${S.rows.length} receipts match${rows.length>300?'. Showing the latest 300, export CSV for all':''}</small></div>`+rows.slice(0,300).map(r=>{
     const p=one(r.donor_contacts)?.phone,un=one(r.units),nm=(one(un?.areas)?.name||'')+': '+(un?.label||'');
-    const mine=S.prof.role==='admin'||(r.collector_id===S.uid&&r.donated_on===today());
-    return `<div class="card" ${r.status==='cancelled'?'style="opacity:.55"':''}><div class="row" style="margin:0"><b>#${r.receipt_no}</b><b style="text-align:right;font-size:18px;color:var(--pri)">${inr(r.amount)}</b></div>
+    const mine=isA||(r.collector_id===S.uid&&r.donated_on===today());
+    return `<div class="card" ${r.status==='cancelled'?'style="opacity:.55"':''}><div class="row" style="margin:0"><b>${esc(rc(r.receipt_no))}</b><b style="text-align:right;font-size:18px;color:var(--pri)">${inr(r.amount)}</b></div>
     ${esc(nm)}<div class="mut">${r.donated_on}, ${r.mode}, ${esc(one(r.profiles)?.name)} ${esc(r.donor_name||'')}${r.room_no?' · Room '+esc(r.room_no):''}${r.edited_at?' · edited':''}</div>
-    ${r.status==='active'?`<div class="row">${p?`<a href="${wa(r,p,nm)}" target="_blank" rel="noopener"><button class="g">WhatsApp</button></a>`:''}${mine&&canWrite()?`<button class="a" onclick="editD('${r.id}')">Edit</button><button class="r" onclick="cancelD('${r.id}')">Cancel</button>`:''}</div>`:`<div class="mut">Cancelled: ${esc(r.cancel_reason||'')}</div>`}</div>`;}).join('');
+    ${r.status==='active'?`<div class="row">${p?`<a href="${wa(r,p,nm)}" target="_blank" rel="noopener"><button class="g">WhatsApp</button></a>`:''}${mine&&canWrite()?`<button class="a" onclick="editD('${r.id}')">Edit</button><button class="r" onclick="cancelD('${r.id}')">Cancel</button>`:''}${isA?`<button class="g" onclick="delD('${r.id}')">Delete</button>`:''}</div>`
+    :`<div class="mut">Cancelled: ${esc(r.cancel_reason||'')}</div>${isA?`<div class="row"><button class="g" onclick="delD('${r.id}')">Delete</button></div>`:''}`}</div>`;}).join('');
+}
+async function delD(id){
+  const r=S.rows.find(x=>x.id===id);if(!r)return;
+  const o=await ask('Delete '+rc(r.receipt_no)+' permanently?',[{id:'r',p:'Reason (optional)'}],'Delete');if(!o)return;
+  const {error}=await sb.rpc('delete_donation',{p_id:id,p_reason:o.r||null});
+  if(error)return toast(error.message);toast('Donation deleted');loadList();
 }
 async function editD(id){
   const r=S.rows.find(x=>x.id===id);if(!r)return;
   const isA=S.prof.role==='admin';
-  const o=await ask('Edit donation #'+r.receipt_no,[
+  const o=await ask('Edit donation '+rc(r.receipt_no),[
     {id:'a',p:'Amount (₹)',t:'number',v:r.amount},
     [{id:'m',p:'Payment mode',o:['cash','upi','cheque','other'],v:r.mode},...(isA?[{id:'d',p:'Date',t:'date',v:r.donated_on}]:[])],
     {id:'n',p:'Donor name',v:r.donor_name||''},
@@ -302,16 +327,21 @@ async function cancelD(id){
   const {error}=await sb.rpc('cancel_donation',{p_id:id,p_reason:o.r});if(error)toast(error.message);loadList();
 }
 function csv(){
-  const L=[['Receipt','Date','Area','Unit','Amount','Mode','Collector','Donor','Phone','Room no','Status'],...S.rows.map(r=>{const un=one(r.units);
-   return [r.receipt_no,r.donated_on,one(un?.areas)?.name,un?.label,r.amount,r.mode,one(r.profiles)?.name,r.donor_name,one(r.donor_contacts)?.phone,r.room_no,r.status];})];
+  const L=[['Receipt','Date','Area','Unit','Amount','Mode','Collector','Donor','Phone','Room no','Status'],...listRows().map(r=>{const un=one(r.units);
+   return [rc(r.receipt_no),r.donated_on,one(un?.areas)?.name,un?.label,r.amount,r.mode,one(r.profiles)?.name,r.donor_name,one(r.donor_contacts)?.phone,r.room_no,r.status];})];
   const t=L.map(a=>a.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=`donations_${S.from}_${S.to}.csv`;a.click();
 }
 
 /* ---------- dashboard ---------- */
-function viewDash(){$('#main').innerHTML=rangeBar('loadDash')+'<div id="ds"></div>';loadDash();}
+async function viewDash(){
+  $('#main').innerHTML=rangeBar('loadDash')+'<div id="dflt"></div><div id="ds"></div>';
+  await lookups();
+  $('#dflt').innerHTML=`<div class="row" style="flex-wrap:wrap">${fsel('da','All areas',S.fa,'loadDash')}${S.prof.role!=='collector'?fsel('dc','All collectors',S.fc,'loadDash'):''}${fsel('dm','All modes',MODES,'loadDash')}</div>`;
+  loadDash();
+}
 async function loadDash(){
-  const {data:d,error}=await sb.rpc('dash',{p_from:S.from,p_to:S.to});
+  const {data:d,error}=await sb.rpc('dash',{p_from:S.from,p_to:S.to,p_area:S.da||null,p_collector:S.dc||null,p_mode:S.dm||null});
   if(error)return toast(error.message);const el=$('#ds');if(!el)return;
   const hb=(t,a)=>{const m=Math.max(1,...(a||[]).map(x=>+x.amt));return `<div class="card"><b>${t}</b>${(a||[]).map(x=>`<div class="hb"><div><span>${esc(x.k)} <small class="mut">(${x.n})</small></span><b>${inr(x.amt)}</b></div><i style="width:${x.amt/m*100}%"></i></div>`).join('')||'<p class="mut">No donations in this range</p>'}</div>`};
   el.innerHTML=`<div class="kpi"><div class="card big">Total collected<b>${inr(d.total)}</b>${d.count} donations</div><div class="card">Paid<b style="color:var(--ok)">${d.paid}</b></div><div class="card">Pending<b style="color:var(--wn)">${d.pending}</b></div><div class="card">Denied<b style="color:var(--no)">${d.denied}</b></div></div>
@@ -330,7 +360,11 @@ async function viewAdmin(){
     sb.from('units').select('id,label,owner_name,building_no,wing,areas(name)').eq('review',true).limit(100),
     sb.from('areas').select('*').order('name')]);
   S.allAreas=ar||[];S.areas=S.allAreas.filter(a=>a.active);
-  $('#main').innerHTML=`<div class="card"><h3>Create user</h3>
+  $('#main').innerHTML=`<div class="card"><h3>Receipt numbering</h3>
+  <div class="row"><input id="rp" placeholder="Prefix (e.g. SSM-26-)" maxlength="12" value="${esc(RP)}"><input id="rd" type="number" min="1" max="8" placeholder="Digits" value="${RPAD}"></div>
+  <div class="row"><input id="rn2" type="number" min="1" placeholder="Next receipt number (optional)"></div>
+  <small class="mut">Example now: ${esc(rc(1))}. Prefix and digits apply to all receipts, old and new.</small><div class="row"><button onclick="saveSeries()">Save numbering</button></div></div>
+  <div class="card"><h3>Create user</h3>
   <div class="row"><input id="un" placeholder="Full name"></div>
   <div class="row"><input id="ue" placeholder="Username (letters and numbers, e.g. rahul01)" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
   <div class="row"><input id="up" type="text" placeholder="Password (min 8 characters)" autocomplete="off"><select id="ur"><option>collector</option><option>viewer</option><option>admin</option></select></div>
@@ -349,17 +383,18 @@ function renderAF(){
   const id=$('#caa').value,ex=S.allAreas.find(a=>a.id===id),t=ex?ex.type:($('#at')?.value||'building');
   $('#afw').innerHTML=ex?'':`<div class="row"><input id="an" placeholder="Area name (e.g. Sai Nagar)"><select id="at" onchange="renderAF()">${['building','slum','shop'].map(x=>`<option ${x===t?'selected':''}>${x}</option>`).join('')}</select></div>`;
   const n=(i,p,v='')=>`<div><small class="mut">${p}</small><input id="${i}" type="number" inputmode="numeric" min="0" value="${v}"></div>`;
-  $('#af').innerHTML=t==='building'?`<div class="row"><div><small class="mut">Building name</small><input id="cb" placeholder="e.g. Sai Heights"></div></div><div class="row">${n('cw','Wings (0 = no wings)',0)}${n('cf','Floors in each wing')}</div><div class="row"><div><small class="mut">Wing names (optional): type letters like A, B, C, D</small><input id="cwn" placeholder="A, B, C, D" autocapitalize="characters"></div></div><div class="row">${n('cp','Flats on each floor')}${n('cs','Shops in building',0)}</div><small class="mut">Leave wing names empty to get A, B, C automatically from the wings count. Flats on floor 1 are 101, 102 and so on. Shops are on the ground floor.</small>`
+  $('#af').innerHTML=t==='building'?`<div class="row"><div><small class="mut">Building name</small><input id="cb" placeholder="e.g. Sai Heights"></div></div><div class="row">${n('cw','Wings (0 = no wings)',0)}${n('cf','Upper floors (above ground)',0)}</div><div class="row"><div><small class="mut">Wing names (optional): type letters like A, B, C, D</small><input id="cwn" placeholder="A, B, C, D" autocapitalize="characters"></div></div><div class="row">${n('cg','Flats on ground floor (each wing)',0)}${n('cp','Flats on each upper floor',0)}</div><div class="row">${n('cs','Shops in building',0)}</div><small class="mut">Leave wing names empty to get A, B, C automatically from the wings count. Ground floor flats are 001, 002. Upper floors are 101, 102 and 201, 202. Shops are on the ground floor.</small>`
    :`<div class="row">${n('cr',t==='slum'?'How many rooms':'How many shops')}</div><small class="mut">${t==='slum'?'Rooms are numbered 1, 2, 3. At collection time the collector can also type the exact room number.':'Shops are named Shop 1, Shop 2 and so on.'}</small>`;
 }
 async function createArea(){
   const id=$('#caa').value,ex=S.allAreas.find(a=>a.id===id),t=ex?ex.type:$('#at').value,g=i=>parseInt($('#'+i)?.value)||0,rows=[];
   let nm='';if(!ex){nm=$('#an').value.trim();if(!nm)return toast('Enter the area name');}
   if(t==='building'){
-    const b=$('#cb').value.trim(),W=g('cw'),F=g('cf'),P=g('cp'),Sh=g('cs');
+    const b=$('#cb').value.trim(),W=g('cw'),F=g('cf'),P=g('cp'),Sh=g('cs'),G=g('cg');
     const names=($('#cwn').value||'').split(/[\s,]+/).filter(Boolean).map(x=>x.toUpperCase());
     const wl=names.length?names:W?Array.from({length:W},(_,w)=>w<26?String.fromCharCode(65+w):'W'+(w+1)):[''];
     for(const wing of wl){
+      for(let i=1;i<=G;i++)rows.push({building_no:b,wing,label:String(i).padStart(3,'0'),floor:'0'});
       for(let f=1;f<=F;f++)for(let i=1;i<=P;i++)rows.push({building_no:b,wing,label:String(f*100+i),floor:String(f)});}
     for(let i=1;i<=Sh;i++)rows.push({building_no:b,wing:'',label:'Shop '+i,floor:'0'});
   }else{const R=g('cr');for(let i=1;i<=R;i++)rows.push({building_no:'',wing:'',label:t==='slum'?String(i):'Shop '+i,floor:''});}
@@ -370,6 +405,11 @@ async function createArea(){
     if(error)return toast(error.code==='23505'?'An area with this name already exists':error.message);aid=data.id;}
   const {error}=await sb.from('units').upsert(rows.map(r=>({...r,area_id:aid})),{onConflict:'area_id,building_no,wing,label',ignoreDuplicates:true});
   if(error)return toast(error.message);S.areas=[];toast(rows.length+' units created');viewAdmin();
+}
+async function saveSeries(){
+  const n=$('#rn2').value;
+  const {error}=await sb.rpc('set_receipt_series',{p_prefix:$('#rp').value.trim(),p_pad:parseInt($('#rd').value)||1,p_next:n?+n:null});
+  if(error)return toast(error.message);await loadSettings();toast('Receipt numbering saved');viewAdmin();
 }
 async function newUser(){
   const un=$('#ue').value.trim().toLowerCase();
@@ -396,9 +436,9 @@ async function addArea(){
 }
 const GEN=/^(\d+|Shop \d+)$/;
 function areaInfo(us,b){
-  const x=us.filter(u=>u.building_no===b),fl=x.filter(u=>/^\d+$/.test(u.label)&&+u.floor>=1),g={};
-  fl.forEach(u=>{const k=u.wing+'|'+u.floor;g[k]=(g[k]||0)+1});
-  return {wings:[...new Set(x.map(u=>u.wing))].filter(Boolean).sort(nat),F:Math.max(0,...fl.map(u=>+u.floor)),P:Math.max(0,...Object.values(g)),Sh:x.filter(u=>/^Shop \d+$/.test(u.label)).length};
+  const x=us.filter(u=>u.building_no===b),fl=x.filter(u=>/^\d+$/.test(u.label)&&+u.floor>=1),gf=x.filter(u=>/^\d+$/.test(u.label)&&u.floor==='0'),g={},h={};
+  fl.forEach(u=>{const k=u.wing+'|'+u.floor;g[k]=(g[k]||0)+1});gf.forEach(u=>{h[u.wing]=(h[u.wing]||0)+1});
+  return {wings:[...new Set(x.map(u=>u.wing))].filter(Boolean).sort(nat),F:Math.max(0,...fl.map(u=>+u.floor)),P:Math.max(0,...Object.values(g)),G:Math.max(0,...Object.values(h)),Sh:x.filter(u=>/^Shop \d+$/.test(u.label)).length};
 }
 async function editArea(id){
   const a=S.allAreas.find(x=>x.id===id);
@@ -411,7 +451,7 @@ async function editArea(id){
   if(a.type==='building')h+=bl.map((b,i)=>{const d=areaInfo(us,b);return `<div class="card" style="box-shadow:none"><b>Building ${i+1}</b>
     <div class="row"><div><small class="mut">Building name</small><input id="e_b${i}" value="${esc(b)}"></div></div>
     <div class="row"><div><small class="mut">Wing names (A, B, C, D. Empty = no wings)</small><input id="e_w${i}" value="${esc(d.wings.join(', '))}" autocapitalize="characters"></div></div>
-    <div class="row">${num('e_f'+i,'Floors in each wing',d.F)}${num('e_p'+i,'Flats on each floor',d.P)}</div><div class="row">${num('e_h'+i,'Shops in building',d.Sh)}</div></div>`}).join('')||'<p class="mut">No buildings yet. Use Create area or add a building.</p>';
+    <div class="row">${num('e_f'+i,'Upper floors (above ground)',d.F)}${num('e_p'+i,'Flats on each upper floor',d.P)}</div><div class="row">${num('e_g'+i,'Flats on ground floor (each wing)',d.G)}${num('e_h'+i,'Shops in building',d.Sh)}</div></div>`}).join('')||'<p class="mut">No buildings yet. Use Create area or add a building.</p>';
   else h+=`<div class="row">${num('e_c',a.type==='slum'?'Total rooms':'Total shops',us.filter(u=>GEN.test(u.label)).length)}</div>`;
   h+=`<small class="mut">Increasing a number adds new units. Decreasing removes the extra units that have no collections.</small><div class="row"><button onclick="saveArea()">Save</button><button class="g" onclick="closeM()">Cancel</button></div>`;
   modal(h);
@@ -423,13 +463,13 @@ async function saveArea(){
   let add=[],rem=[];const key=(w,l)=>w+'|'+l;
   if(a.type==='building'){
     for(let i=0;i<bl.length;i++){
-      const old=bl[i],nb=$('#e_b'+i).value.trim(),d=areaInfo(us,old),F=parseInt($('#e_f'+i).value)||0,P=parseInt($('#e_p'+i).value)||0,Sh=parseInt($('#e_h'+i).value)||0;
+      const old=bl[i],nb=$('#e_b'+i).value.trim(),d=areaInfo(us,old),F=parseInt($('#e_f'+i).value)||0,P=parseInt($('#e_p'+i).value)||0,Sh=parseInt($('#e_h'+i).value)||0,G=parseInt($('#e_g'+i).value)||0;
       let wl=$('#e_w'+i).value.split(/[\s,]+/).filter(Boolean).map(x=>x.toUpperCase());if(!wl.length)wl=[''];
       if(nb!==old){const {error}=await sb.from('units').update({building_no:nb}).eq('area_id',a.id).eq('building_no',old);if(error)return toast(dupMsg(error));}
       const ow=d.wings;
       if(ow.length&&ow.length===wl.length&&!wl.some((w,k)=>w!==ow[k]&&ow.includes(w)))
         for(let k=0;k<ow.length;k++)if(ow[k]!==wl[k]){const {error}=await sb.from('units').update({wing:wl[k]}).eq('area_id',a.id).eq('building_no',nb).eq('wing',ow[k]);if(error)return toast(dupMsg(error));}
-      const want=[];for(const w of wl)for(let f=1;f<=F;f++)for(let p=1;p<=P;p++)want.push({building_no:nb,wing:w,label:String(f*100+p),floor:String(f)});
+      const want=[];for(const w of wl){for(let q=1;q<=G;q++)want.push({building_no:nb,wing:w,label:String(q).padStart(3,'0'),floor:'0'});for(let f=1;f<=F;f++)for(let p=1;p<=P;p++)want.push({building_no:nb,wing:w,label:String(f*100+p),floor:String(f)});}
       for(let p=1;p<=Sh;p++)want.push({building_no:nb,wing:'',label:'Shop '+p,floor:'0'});
       const {data:ex}=await sb.from('units').select('id,wing,label').eq('area_id',a.id).eq('building_no',nb).range(0,4999);
       const have=new Set(ex.map(u=>key(u.wing,u.label))),wk=new Set(want.map(u=>key(u.wing,u.label)));

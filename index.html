@@ -280,10 +280,9 @@ async function viewList(){
   await lookups();drawLF();loadList();
 }
 function drawLF(){const el=$('#lf');if(!el)return;
-  el.innerHTML=`<input type="search" placeholder="Search receipt, donor, unit, mobile" value="${esc(S.lq)}" oninput="S.lq=this.value;drawList()"><div class="row" style="flex-wrap:wrap">${fsel('la','All areas',S.fa,'drawList')}${S.prof.role!=='collector'?fsel('lc','All collectors',S.fc,'drawList'):''}${fsel('lm','All modes',MODES,'drawList')}${fsel('lst','Active and cancelled',[['active','Active only'],['cancelled','Cancelled only']],'drawList')}</div>`;}
+  el.innerHTML=`<input type="search" placeholder="Search receipt, donor, unit, mobile" value="${esc(S.lq)}" oninput="S.lq=this.value;drawList()"><div class="row" style="flex-wrap:wrap">${fsel('la','All areas',S.fa,'drawList')}${fsel('lc','All collectors',S.fc,'drawList')}${fsel('lm','All modes',MODES,'drawList')}${fsel('lst','Active and cancelled',[['active','Active only'],['cancelled','Cancelled only']],'drawList')}</div>`;}
 async function loadList(){
   let q=sb.from('donations').select('*,units(label,area_id,areas(name)),profiles(name),donor_contacts(phone)').gte('donated_on',S.from).lte('donated_on',S.to).order('receipt_no',{ascending:false}).range(0,4999);
-  if(S.prof.role==='collector')q=q.eq('collector_id',S.uid);
   const {data,error}=await q;if(error)return toast(error.message);
   S.rows=data;drawList();
 }
@@ -337,7 +336,7 @@ function csv(){
 async function viewDash(){
   $('#main').innerHTML=rangeBar('loadDash')+'<div id="dflt"></div><div id="ds"></div>';
   await lookups();
-  $('#dflt').innerHTML=`<div class="row" style="flex-wrap:wrap">${fsel('da','All areas',S.fa,'loadDash')}${S.prof.role!=='collector'?fsel('dc','All collectors',S.fc,'loadDash'):''}${fsel('dm','All modes',MODES,'loadDash')}</div>`;
+  $('#dflt').innerHTML=`<div class="row" style="flex-wrap:wrap">${fsel('da','All areas',S.fa,'loadDash')}${fsel('dc','All collectors',S.fc,'loadDash')}${fsel('dm','All modes',MODES,'loadDash')}</div>`;
   loadDash();
 }
 async function loadDash(){
